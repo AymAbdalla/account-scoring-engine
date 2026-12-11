@@ -14,6 +14,11 @@ Work towards v0.1.0. Everything listed here is built, tested and checked. The it
 
 ### Added
 
+Any buyer, any CSV
+- `score_csv.py` scores any CSV of accounts against any buyer's rules in one command: tier counts, the top 10 with every reason, the accounts that need review, and a ranked CSV in `output/`. It uses the same engine as the sample data.
+- A buyer folder holds that buyer's `weights.yaml`, with the type of each field and an optional map from CSV headers to fields. A made-up demo buyer, Northwind Ops, comes with 20 sample accounts.
+- A bad cell, a missing or repeated id, or a rules field with no type stops the command before anything is written, and every problem is listed by row, column and value. Cells that a spreadsheet could run as a formula are written with a leading apostrophe.
+
 Needs review
 - An account that fits no segment, because it has fewer than 50 employees or no employee count, is no longer an error that stops the run. It is not scored; it is written to Salesforce with Territory Status "Needs review", a note that says why, and its Score, Tier, Segment and Top Reasons empty (cleared, if it was scored before). The run carries on with every other account, and its last line reads, for example, `Scored 1794, needs review 6, written 1800, failed 0.` A broken file, such as a duplicate id, still stops the run before anything is sent.
 - A "Needs review" table along the bottom of the team dashboard: each flagged account with its BDR, region, the reason and when it was last scored, from a new Accounts Needing Review report.

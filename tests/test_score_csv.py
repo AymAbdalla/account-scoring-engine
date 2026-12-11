@@ -173,3 +173,21 @@ def test_formula_like_cells_are_neutralised_in_the_output(tmp_path):
         assert row["name"] == "'=HYPERLINK(\"http://x\")"
     finally:
         out.unlink(missing_ok=True)
+
+
+def test_a_check_on_the_wrong_kind_of_field_is_refused(tmp_path):
+    # "at least 2" can't be run on text, and "is true" can't be run on a number.
+    rules_text = (
+        (DEMO / "weights.yaml").read_text()
+        .replace("  countries: whole_number\n", "  countries: text\n")
+        .replace("  hiring_surge: yes_no\n", "  hiring_surge: whole_number\n")
+    )
+    buyer = tmp_path / "mistyped-buyer"
+    buyer.mkdir()
+    (buyer / "weights.yaml").write_text(rules_text)
+    with pytest.raises(InputProblem) as caught:
+        load_buyer(buyer)
+    assert caught.value.problems == [
+        'Rule "Operates in 2 or more countries" uses check "at_least", which needs a whole_number field; "countries" is text.',
+        'Rule "Hiring surge" uses check "is_true", which needs a yes_no field; "hiring_surge" is whole_number.',
+    ]

@@ -47,8 +47,19 @@ HubSpot or Salesforce as a source (slice 4 of the product plan), real signals fr
 
 ### Interpretations
 
+- 2026-12-11: "Any CSV or public list" is read as any CSV; a public list is used by saving it as a CSV. Reading a CRM directly is slice 4.
+- 2026-12-11: Row numbers in problem messages count the header as row 1, so they match the row number a spreadsheet shows.
+
 ### Deviations
+
+- 2026-12-11: Added one check the plan did not list: a rule's check must suit its field's type (at_least and at_most need whole_number, is_true needs yes_no). Without it a mistyped rules file crashes mid-run instead of naming the rule. Test: test_a_check_on_the_wrong_kind_of_field_is_refused.
 
 ### Tradeoffs
 
+- 2026-12-11: A bad cell stops the whole run rather than flagging that one row, because a type mistake usually means the column map or the export is wrong for every row. An account that only fits no segment is still flagged and the run carries on, as in the main engine.
+- 2026-12-11: The output CSV drops the territory columns, because this command runs no territory check.
+
 ### Open questions
+
+- 2026-12-11: in_list matches text exactly, so an export that writes "Logistics" won't match the rule's "logistics". Lower-casing both sides is a small engine change that would also touch the sample demo; left for the owner to decide.
+- 2026-12-11: `tests/test_sample_data.py` could not run in the build environment because the Faker library isn't installed there; the other 450 tests passed. Not affected by this slice, but not run.
