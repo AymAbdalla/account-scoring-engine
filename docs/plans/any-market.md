@@ -1,0 +1,54 @@
+# Score any market plan
+
+Status: approved by the owner on 2026-12-11 ("Start slice 1"), as slice 1 of the product plan v3 (the Claude Doc "Account scoring and AI SDR: product plan, v3"). Its done-when line: a new buyer's rules plus a list of accounts are scored with reasons in one command.
+
+## Goal
+
+Today the engine scores its own 1,800 sample accounts with one rules file written for one kind of buyer. This plan lets it score any list of accounts, exported as a CSV from a CRM, a spreadsheet or a public source, against the rules of any buyer, with one command and no code change. It is the base for the Signal Brief and the outbound agent in later slices.
+
+The existing demo (sample accounts, `weights.yaml`, Salesforce write-back, dashboards, the GitHub schedule) keeps working exactly as it does now.
+
+## Terms used in this plan
+
+| Term | Meaning |
+| --- | --- |
+| Buyer | A company that sells something and wants to know which accounts to work first. |
+| Buyer folder | `buyers/<name>/`, holding that buyer's `weights.yaml` and, for the demo, a sample `accounts.csv`. |
+| Field type | What a CSV column holds: `whole_number`, `yes_no` or `text`. CSV cells are all text, so the engine needs this to read them. |
+| Column map | An optional list in the buyer's `weights.yaml` that says which CSV header holds which field, for example `"Company": name`. |
+
+## Design
+
+- **One new command:** `python score_csv.py --buyer buyers/northwind-demo --csv <file>`. It prints tier counts, the top 10 accounts with every reason, and the accounts that need review, then writes `output/<buyer folder name>-scores.csv`.
+- **Same engine:** each row is scored by the existing `score_account`, so segments, every reason, tiers and Needs review behave exactly as they do for the sample data.
+- **No territory check in this command:** a bought or exported list has no BDR roster. The territory check stays in the Salesforce demo.
+- **The buyer's `weights.yaml`** has the same shape as the main one, plus `id_field`, `name_field`, `fields` (the type of each field) and an optional `columns` map.
+- **A neutral demo buyer, Northwind Ops (made up):** it sells workflow software to operations teams. Its rules: operations-heavy industry 25, 2 or more countries 15, raised funding in the last 6 months 20, new operations leader 15, hiring surge 15, engaged in the last 30 days 10. Same tier cutoffs as the main demo, so fit alone tops out at 40.
+- **Bad input stops the run before anything is written,** with every problem listed by row, column and value: a cell that can't be read as its type, a missing or repeated id, a missing id column, a rules field with no declared type, or an unknown check. An account that only fits no segment is still flagged Needs review and the run carries on, as in the main engine.
+
+## Slice
+
+| # | Slice | Surfaces | Acceptance check |
+| --- | --- | --- | --- |
+| am-1 | Score any CSV for any buyer | new `scoring/csv_input.py`, new `score_csv.py`, new `buyers/northwind-demo/` (rules and a 20-row sample CSV), new `tests/test_score_csv.py`, README, CHANGELOG | 1. `python score_csv.py --buyer buyers/northwind-demo --csv buyers/northwind-demo/accounts.csv` exits 0 and writes 20 rows in ranking order, each with tier, score and every reason. 2. Headers named differently from the fields are read through the column map. 3. A bad cell, a repeated id or a missing id column exits non-zero, names the row, column and value, and writes no file. 4. The existing suite still passes and `python run_local.py` gives the same 1,800 results as before (checksum, ignoring the run time). 5. An output path outside `output/` is refused, and a cell starting with `=`, `+`, `-` or `@` is written so a spreadsheet won't run it as a formula. Each new test is seen failing before the code that passes it. |
+
+## Security
+
+- The command reads two local files the user names. It never runs anything from them.
+- Input is hostile until checked: every cell is checked against its declared type, row count is capped at 50,000, and errors quote the cell value cut to 40 characters.
+- Output goes only inside `output/`, and spreadsheet formula characters at the start of a cell are neutralised with a leading apostrophe.
+- No new dependency: the CSV reader is Python's own `csv` module.
+
+## Not in this plan
+
+HubSpot or Salesforce as a source (slice 4 of the product plan), real signals from public sources, the Signal Brief itself, and changes to the Salesforce write-back.
+
+## Decisions during build
+
+### Interpretations
+
+### Deviations
+
+### Tradeoffs
+
+### Open questions
