@@ -14,7 +14,7 @@ _The team dashboard, for a manager: every scored account by tier, segment and re
 
 ## Architecture at a glance
 
-![Architecture: GitHub Actions starts the Python scoring engine on a schedule or on demand. It reads sample accounts and signals plus weights.yaml, sorts each account into a segment, scores it, lists every reason and upserts the results to Salesforce, where 60 BDRs see ranked lists.](docs/architecture.svg)
+![Architecture: GitHub Actions starts the Python scoring engine on a schedule or on demand. It reads sample accounts and signals plus weights.yaml, sorts each account into a segment, scores it, lists every reason and upserts the results to Salesforce. The sample has 60 BDRs; two are real Salesforce users who see their own ranked accounts.](docs/architecture.svg)
 
 GitHub starts the engine, so nothing in a run needs a person, a laptop or a chat window. A Run button starts it on demand, and a schedule starts it on weekdays from 7:00 AM Eastern.
 
