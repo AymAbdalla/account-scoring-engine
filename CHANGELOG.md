@@ -10,7 +10,13 @@ Only list an item here once it's built and checked.
 
 ## [Unreleased]
 
-Work towards v0.1.0. Everything listed here is built, tested and checked. The items for the Needs review flag and every reason were proven in the org by a real run on November 18, which ended `Scored 1794, needs review 6, written 1800, failed 0.` The dashboard pictures were retaken after that run. Still to come before v0.1.0 is released: the demo video. The weekday schedule has now run by itself on GitHub twice, on November 16 and 17, writing all 1,800 accounts each time with none failed; GitHub started both runs hours after 7:00 AM.
+Nothing yet.
+
+## [0.1.0] - 2026-12-16
+
+The first release. Everything listed here is built, tested and checked. The items for the Needs review flag and every reason were proven in the org by a real run on November 18, which ended `Scored 1794, needs review 6, written 1800, failed 0.` The dashboard pictures were retaken after that run. The weekday schedule ran by itself on GitHub on November 16 and 17, writing all 1,800 accounts each time with none failed; GitHub started both runs hours after 7:00 AM.
+
+No demo video for this release. It comes with a later release that shows real companies and why each account is worth a BDR's time.
 
 ### Added
 
@@ -97,3 +103,4 @@ Tests
 - A second normal run left exactly 300 accounts, with no duplicates.
 - The three run logs hold no org address, Salesforce id, user name or token.
 - At 1,800 accounts, on `main`: a run started with the Run button ended green with `Scored 1800, written 1800, failed 0`. A run with "Force a failure" ticked, started a minute later, ended red with "nothing was sent", naming the duplicated id. Afterwards all 1,800 accounts in the org still carried the one Last Scored time from the green run. The two run logs hold no org address, Salesforce id or email address.
+- The latest scheduled run before this release, on December 16, ended green with `Scored 1794, needs review 6, written 1800, failed 0.`
