@@ -98,6 +98,7 @@ Approving this plan authorizes slices 1 and 2 on the branch `benchmark`, the SPE
 
 - 2026-12-16: "Outside territory" counts only the status Outside territory, not Not checked or Needs review; the plan says "outside their BDR's territory", and the scratch first look, which counted all three, is not used.
 - 2026-12-16: A timing signal is read from the account's own data, so an account that needs review still counts as having one; it is not scored, but its signals are real.
+- 2026-12-16: The agent records name the slices bm-1 and bm-2, following this project's habit of a prefix per plan, because slice numbers 1 and 2 are already used by an earlier plan in docs/agents/build.md.
 - 2026-12-16: "Needs no .env" is guarded by the import test, which also fails if the benchmark loads `write_back`, `check_salesforce` or `dotenv` (the library that reads `.env`), not only `salesforce/`.
 
 ### Deviations
