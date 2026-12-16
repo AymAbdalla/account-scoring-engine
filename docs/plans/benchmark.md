@@ -106,6 +106,7 @@ Approving this plan authorizes slices 1 and 2 on the branch `benchmark`, the SPE
 ### Deviations
 
 - 2026-12-16: The README section's lead is three sentences, not the planned two; the third defines "timing signal", which the table's last column needs, and the independent check of d2f0775 flagged the difference.
+- 2026-12-16: An exception to "seen failing first", approved by the owner on 2026-12-16 ("yes, approve the exception for the import test"). Slice 1's acceptance check says each test is seen failing before the code that passes it. `test_the_benchmark_loads_none_of_the_salesforce_code` started green on the stub, because it guards something that was already true: the stub imported nothing. The owner approved keeping it as a guard without a failing run of its own, because it failed every time it was broken on purpose: the builder added `import salesforce.client`, and the independent check of d2f0775 made the script load `dotenv` and then `write_back`. No red run was faked. The rule still applies to every other test in this plan.
 
 ### Tradeoffs
 
