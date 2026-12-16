@@ -42,9 +42,9 @@ Anyone with a GitHub account can read a public repository's code, history, pull 
 
 ## Tag and release
 
-This repository merges pull requests by squashing them, so a commit made on a release branch never reaches `main` itself. A tag made on the release branch would point at a commit `main` never gets. Tag the commit on `main` after the release pull request merges. The commands below use v0.1.0; use this release's version.
+Merge the release pull request with **Squash and merge**, the way every pull request here has been merged. GitHub's settings still allow the other merge buttons, so pick this one on purpose. Squashing means a commit made on a release branch never reaches `main` itself, so a tag made on the release branch would point at a commit `main` never gets. Tag the commit on `main` after the release pull request merges. The commands below use v0.1.0; use this release's version.
 
-1. Make the changelog, README and spec edits on a branch named after the release (for example `release-v0.1.0`), commit them as `chore: release v0.1.0`, open a pull request and merge it.
+1. Make the release edits on a branch named after the release (for example `release-v0.1.0`): the changelog, the spec, and the README's "Latest release" link, changed to the new version's release page. Commit them as `chore: release v0.1.0`. Open a pull request titled `chore: release v0.1.0`, because the squashed commit on `main` takes the pull request's title, and merge it with **Squash and merge**.
 2. Switch to `main`:
 
    ```
