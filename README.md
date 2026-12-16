@@ -2,11 +2,11 @@
 
 **Scores every account on rules you can read, then writes the score, tier and every reason behind the score into Salesforce on a schedule, so each BDR knows where to look first.**
 
-▶ Demo video: _link added at release_ · Latest release: _v0.1.0 (in progress)_ · [Changelog](CHANGELOG.md) · [Spec](SPEC.md) · [All rights reserved](LICENSE)
+▶ Demo video: _comes with a later release that shows real companies_ · Latest release: [v0.1.0](https://github.com/AymAbdalla/account-scoring-engine/releases/tag/v0.1.0) · [Changelog](CHANGELOG.md) · [Spec](SPEC.md) · [All rights reserved](LICENSE)
 
 **Built with:** Python, PyYAML and pytest; the Salesforce REST API with SOQL; Salesforce metadata (fields, permission sets, reports, dashboards and an app) deployed from source with the Salesforce CLI; GitHub Actions for tests, on-demand runs and the weekday schedule.
 
-**Status:** the scoring engine, the territory check and the Salesforce write-back are built and tested, and the write-back is proven in a Salesforce Developer org with 1,800 sample accounts, including a write that Salesforce refused halfway. The Run button on GitHub is proven with real runs at 300 and at 1,800 accounts, each including a forced failure. The weekday schedule has run by itself on GitHub, on November 16 and 17, each time writing all 1,800 accounts with none failed. GitHub started both runs hours after 7:00 AM. The two Salesforce dashboards are built and seen working in the Developer org, one of them as two real BDR users. Two newer changes are proven in the org by a real run on November 18: every account lists every reason behind its score, and an account that fits no segment is flagged for review instead of stopping the run. That run ended `Scored 1794, needs review 6, written 1800, failed 0.`, and its counts match direct queries in the org. The demo video is still to come before v0.1.0 is released.
+**Status:** the scoring engine, the territory check and the Salesforce write-back are built and tested, and the write-back is proven in a Salesforce Developer org with 1,800 sample accounts, including a write that Salesforce refused halfway. The Run button on GitHub is proven with real runs at 300 and at 1,800 accounts, each including a forced failure. The weekday schedule has run by itself on GitHub, on November 16 and 17, each time writing all 1,800 accounts with none failed. GitHub started both runs hours after 7:00 AM. The two Salesforce dashboards are built and seen working in the Developer org, one of them as two real BDR users. Two newer changes are proven in the org by a real run on November 18: every account lists every reason behind its score, and an account that fits no segment is flagged for review instead of stopping the run. That run ended `Scored 1794, needs review 6, written 1800, failed 0.`, and its counts match direct queries in the org. The scheduled run for Tuesday, December 15, which GitHub started at 12:41 AM Eastern the next day, ended the same way. A benchmark compares the engine's order with two plain sorted lists: see [How it compares with a plain sorted list](#how-it-compares-with-a-plain-sorted-list).
 
 ![The team dashboard: 1,794 accounts scored, 90 outside their BDR's territory, accounts by tier as columns, and stacked bars by segment and by region, each split by tier.](docs/dashboard-team.png)
 
@@ -14,7 +14,7 @@ _The team dashboard, for a manager: every scored account by tier, segment and re
 
 ## Architecture at a glance
 
-![Architecture: GitHub Actions starts the Python scoring engine on a schedule or on demand. It reads sample accounts and signals plus weights.yaml, sorts each account into a segment, scores it, lists every reason and upserts the results to Salesforce, where 60 BDRs see ranked lists.](docs/architecture.svg)
+![Architecture: GitHub Actions starts the Python scoring engine on a schedule or on demand. It reads sample accounts and signals plus weights.yaml, sorts each account into a segment, scores it, lists every reason and upserts the results to Salesforce. The sample has 60 BDRs; two are real Salesforce users who see their own ranked accounts.](docs/architecture.svg)
 
 GitHub starts the engine, so nothing in a run needs a person, a laptop or a chat window. A Run button starts it on demand, and a schedule starts it on weekdays from 7:00 AM Eastern.
 

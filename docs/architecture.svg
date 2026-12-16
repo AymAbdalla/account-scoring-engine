@@ -60,7 +60,7 @@
   <!-- Reps -->
   <line x1="1075" y1="570" x2="1075" y2="626" stroke="#b4b2ab" stroke-width="2" marker-end="url(#arrow)"/>
   <rect x="910" y="630" width="330" height="105" rx="10" fill="#ffffff" stroke="#cfcdc6" stroke-width="2"/>
-  <text x="1075" y="668" text-anchor="middle" font-size="22" font-weight="600" fill="#1f1f1f">60 BDRs</text>
-  <text x="1075" y="698" text-anchor="middle" font-size="18" fill="#5c5c5c">5 segments, 4 regions,</text>
-  <text x="1075" y="722" text-anchor="middle" font-size="18" fill="#5c5c5c">each sees a ranked list</text>
+  <text x="1075" y="668" text-anchor="middle" font-size="22" font-weight="600" fill="#1f1f1f">60 sample BDRs</text>
+  <text x="1075" y="698" text-anchor="middle" font-size="18" fill="#5c5c5c">2 are real users who see</text>
+  <text x="1075" y="722" text-anchor="middle" font-size="18" fill="#5c5c5c">their own ranked accounts</text>
 </svg>
