@@ -55,10 +55,15 @@ GitHub Actions
 - Tests on every pull request and push to `main` (`tests` workflow), with no credentials.
 - Both workflows name their actions by exact commit id, give the job read-only access to the code, and install libraries from a lock file with checksums enforced.
 
+Benchmark
+- `python benchmark.py` orders each of the 60 sample books three ways (engine score, biggest first, most recently engaged first) and counts what each puts in the first 10, the accounts a BDR works first. On the sample, the engine puts 386 of the 387 Tier A and B accounts first, biggest first 128 and most recently engaged first 226; most recently engaged first puts fewer accounts with no timing signal first (90, against the engine's 142). It reads only the sample files and prints; it needs no credentials and writes nothing.
+- A README section, "How it compares with a plain sorted list", with the table and what it does not prove: the sample has no meetings, and the engine is counted with its own rules.
+
 Tests
-- 448 automated tests. The Salesforce tests run against a stand-in that answers the way the real org does, and a safety net makes any test fail at once if it tries to reach the real network.
+- 455 automated tests. The Salesforce tests run against a stand-in that answers the way the real org does, and a safety net makes any test fail at once if it tries to reach the real network.
 - Tests that read the workflow files and fail if a safety rule is loosened: an action named by a tag, wider permissions, a risky trigger, an install without checksums, or a credential anywhere except the two agreed steps, however it is written.
 - Tests that read the dashboard files and fail if a promise is broken: My Accounts no longer loads as the viewer or shows other people's accounts, a report counts accounts that were never scored, a file names a person, the viewer permission set grants more than reading, a number or chart tile draws a report it cannot show, or the BDR tile cuts off part of the team.
+- A test that reads the README's benchmark table and fails if any number differs from what `benchmark.py` counts on the sample.
 
 ### Changed
 

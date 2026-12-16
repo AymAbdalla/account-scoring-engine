@@ -135,6 +135,22 @@ Fit rules (countries and industry) add up to 50 points at most, so **an account 
 
 Missing data scores zero but is reported as unknown, never as a negative signal.
 
+## How it compares with a plain sorted list
+
+Without the engine, a BDR works their book in some plain order. `python benchmark.py` takes each of the 60 sample books of 30 accounts, orders it three ways and counts what lands in the first 10, the accounts a BDR works first (600 places in all). A timing signal is a hiring surge, a new HR leader or engagement in the last 14 days.
+
+| Order | Tier A or B in the first 10 (of 387) | Tier A in the first 10 (of 87) | First 10 with no timing signal |
+|---|---|---|---|
+| Engine score | 386 | 87 | 142 |
+| Biggest first | 128 | 29 | 254 |
+| Most recently engaged first | 226 | 65 | 90 |
+
+- **Sorting by size buries most of the best accounts.** Size decides who works an account, not how good it is, so biggest first puts only 128 of the 387 Tier A and B accounts in front of a BDR.
+- **Most recently engaged first is the fair comparison, and it wins one column.** It puts more "now" accounts first (90 with no timing signal, against the engine's 142) because it ignores fit. The engine ranks a good fit with no timing signal (50 points) above an account whose only reason is a timing signal (15 or 20 points). That is a choice in `weights.yaml`, and this column shows what it costs.
+- **What this does not prove.** The sample has no wins, losses or meetings, so the table shows how differently the lists order a BDR's work under these rules, not that the engine books more meetings. The engine is also counted with its own tiers and signals, which is why its first two columns are close to perfect: part of the gap is built in.
+
+The script also prints how many accounts outside their BDR's territory land in the first 10. That is a fact, not a win: the engine flags those accounts but doesn't move them down.
+
 ## What the territory check means
 
 Every account gets one of four statuses:

@@ -4,6 +4,7 @@ Every expected value below is worked out by hand from the rules in SPEC.md and
 weights.yaml (25 + 25 fit points, 20 + 15 + 15 timing points; Tier A from 75,
 B from 55, C from 35), not by running the code.
 """
+import json
 import os
 import subprocess
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 
 import benchmark
 from run_local import score_all
-from scoring.engine import load_rules
+from scoring.engine import load_roster, load_rules
 
 RULES = load_rules()
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
@@ -170,3 +171,42 @@ def test_the_command_prints_the_comparison_for_the_sixty_sample_books():
     for order in ("Engine score", "Biggest first", "Most recently engaged first"):
         assert order in output
     assert "does not show" in output
+
+
+README_SECTION = "## How it compares with a plain sorted list"
+
+
+def readme_benchmark_section():
+    """The README's benchmark section, from its heading to the next heading, or "" when it is missing."""
+    text = (PROJECT_FOLDER / "README.md").read_text()
+    if README_SECTION not in text:
+        return ""
+    after = text.split(README_SECTION, 1)[1]
+    return after.split("\n## ", 1)[0]
+
+
+def readme_table_row(section, label):
+    """The numbers in the README table row that starts with this label."""
+    for line in section.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if cells and cells[0] == label:
+            return [int(cell.replace(",", "")) for cell in cells[1:]]
+    return None
+
+
+def test_the_readme_table_shows_exactly_what_the_script_counts_on_the_sample():
+    # The README's numbers must come from the code, so a change to the rules or
+    # the sample that moves them fails here until the README is updated.
+    with open(PROJECT_FOLDER / "data" / "accounts.json") as accounts_file:
+        accounts = json.load(accounts_file)
+    comparison = benchmark.compare(accounts, RULES, load_roster(RULES))
+
+    section = readme_benchmark_section()
+    assert section, "README.md has no section headed '{}'".format(README_SECTION)
+    assert "(of {})".format(comparison["tier_a_or_b_total"]) in section
+    assert "(of {})".format(comparison["tier_a_total"]) in section
+    for order, counts in comparison["orders"].items():
+        expected = [counts["tier_a_or_b"], counts["tier_a"], counts["no_timing_signal"]]
+        assert readme_table_row(section, order) == expected, order
+    assert "python benchmark.py" in section
+    assert "meetings" in section  # the caveat: it does not show meetings booked

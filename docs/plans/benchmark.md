@@ -100,6 +100,8 @@ Approving this plan authorizes slices 1 and 2 on the branch `benchmark`, the SPE
 - 2026-12-16: A timing signal is read from the account's own data, so an account that needs review still counts as having one; it is not scored, but its signals are real.
 - 2026-12-16: The agent records name the slices bm-1 and bm-2, following this project's habit of a prefix per plan, because slice numbers 1 and 2 are already used by an earlier plan in docs/agents/build.md.
 - 2026-12-16: "Needs no .env" is guarded by the import test, which also fails if the benchmark loads `write_back`, `check_salesforce` or `dotenv` (the library that reads `.env`), not only `salesforce/`.
+- 2026-12-16: The CHANGELOG says to list an item only once it is built and checked. The benchmark lines go in now, ahead of the independent check, because the plan puts them in slice 2; the check reads them before anything merges.
+- 2026-12-16: The new SPEC "Done when" item stays unticked until the independent check passes; it is ticked in the release phase, with the rest of "SPEC.md matches what was built".
 
 ### Deviations
 
