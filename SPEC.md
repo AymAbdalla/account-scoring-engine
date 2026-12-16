@@ -29,7 +29,7 @@ The sample is 1,800 accounts by the owner's decision. It could not be much large
 
 The org has 8 spare user licences, and two BDRs are real logins. The other 58 are names on accounts. In a real org every BDR would be a user, and the BDR dashboard would not change.
 
-The demo says why the sample is small, what the demo environment limits, and how the design scales beyond it.
+The README section "Why 1,800 accounts, and how it scales" says why the sample is small, what the demo environment limits, and how the design scales beyond it. The demo video, which comes with a later release, will say it too.
 
 ## Input: one account
 
@@ -230,6 +230,8 @@ The rows below were decided by the owner in chat on 2026-11-15. Everything else 
 | It is a script plus a short README section | chat, 2026-12-16: "script plus a short README section" |
 | The benchmark ships in v0.1.0 | chat, 2026-12-16: "yes, in v0.1.0" |
 | v0.1.0 ships without the demo video, which comes with a later release that shows real companies | chat, 2026-12-16: "ship without the video" |
+| The architecture diagram labels the 60 BDRs as sample data, two of them real users | chat, 2026-12-16: "yes, set it and fix the diagram too" |
+| That diagram fix ships folded into the v0.1.0 release branch, and pull request 18 is closed unmerged | chat, 2026-12-16: "fold the diagram fix into the release branch" |
 
 ## Open items
 

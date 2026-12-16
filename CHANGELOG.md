@@ -103,4 +103,4 @@ Tests
 - A second normal run left exactly 300 accounts, with no duplicates.
 - The three run logs hold no org address, Salesforce id, user name or token.
 - At 1,800 accounts, on `main`: a run started with the Run button ended green with `Scored 1800, written 1800, failed 0`. A run with "Force a failure" ticked, started a minute later, ended red with "nothing was sent", naming the duplicated id. Afterwards all 1,800 accounts in the org still carried the one Last Scored time from the green run. The two run logs hold no org address, Salesforce id or email address.
-- The latest scheduled run before this release, on December 16, ended green with `Scored 1794, needs review 6, written 1800, failed 0.`
+- The scheduled run for Tuesday, December 15, which GitHub started at 12:41 AM Eastern on December 16, ended green with `Scored 1794, needs review 6, written 1800, failed 0.`
