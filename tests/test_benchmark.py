@@ -93,13 +93,14 @@ def test_engine_order_is_highest_score_first_with_needs_review_last():
 
 
 def two_books():
-    """Two books of four accounts, scored by hand.
+    """Two books, five accounts and four, scored by hand.
 
     Pat's book:
       P1  150 employees, 3 countries, retail, hiring surge, new HR leader -> 85, Tier A
       P2  190 employees, engaged 5 days ago                               -> 15, Tier D
       P3  180 employees, 3 countries, retail, HQ Germany (outside)        -> 50, Tier C, no timing signal
       P4   60 employees, 3 countries, retail, hiring surge                -> 70, Tier B
+      P5  195 employees, HQ Iceland (not in the country table)            ->  0, Tier D, no timing signal, Not checked
     Sam's book:
       S1  199 employees, never engaged                                    ->  0, Tier D, no timing signal
       S2  120 employees, 3 countries, logistics, surge, engaged 10 days ago, HQ Brazil (outside) -> 85, Tier A
@@ -111,6 +112,7 @@ def two_books():
         make_account("P2", employees=190, days_since_engaged=5),
         make_account("P3", employees=180, countries=3, industry="retail", hq_country="Germany"),
         make_account("P4", employees=60, countries=3, industry="retail", hiring_surge=True),
+        make_account("P5", employees=195, hq_country="Iceland"),
         make_account("S1", bdr="Sam", employees=199, days_since_engaged=None),
         make_account(
             "S2", bdr="Sam", employees=120, countries=3, industry="logistics",
@@ -125,15 +127,17 @@ def test_compare_counts_what_each_order_puts_first_in_each_book():
     comparison = benchmark.compare(two_books(), RULES, ROSTER, worked_first=2)
 
     assert comparison["books"] == 2
+    assert comparison["accounts_per_book"] is None  # five and four
     assert comparison["places"] == 4
     assert comparison["tier_a_or_b_total"] == 4  # P1, P4, S2, S4
     assert comparison["tier_a_total"] == 2  # P1, S2
     # Engine:  Pat P1, P4; Sam S2, S4.
-    # Biggest: Pat P2, P3; Sam S1, S2.
-    # Engaged: Pat P2, then P1 (P1, P3 and P4 tie at 60 days, so by id); Sam S3, S2.
+    # Biggest: Pat P5, P2; Sam S1, S2. P5 is Not checked and S3 needs review:
+    #          neither counts as outside territory, only S2 does.
+    # Engaged: Pat P2, then P1 (P1, P3, P4 and P5 tie at 60 days, so by id); Sam S3, S2.
     assert comparison["orders"] == {
         "Engine score": {"tier_a_or_b": 4, "tier_a": 2, "no_timing_signal": 0, "outside_territory": 1},
-        "Biggest first": {"tier_a_or_b": 1, "tier_a": 1, "no_timing_signal": 2, "outside_territory": 2},
+        "Biggest first": {"tier_a_or_b": 1, "tier_a": 1, "no_timing_signal": 2, "outside_territory": 1},
         "Most recently engaged first": {"tier_a_or_b": 2, "tier_a": 2, "no_timing_signal": 0, "outside_territory": 1},
     }
 
@@ -210,3 +214,52 @@ def test_the_readme_table_shows_exactly_what_the_script_counts_on_the_sample():
         assert readme_table_row(section, order) == expected, order
     assert "python benchmark.py" in section
     assert "meetings" in section  # the caveat: it does not show meetings booked
+
+
+def sample_comparison():
+    with open(PROJECT_FOLDER / "data" / "accounts.json") as accounts_file:
+        accounts = json.load(accounts_file)
+    return benchmark.compare(accounts, RULES, load_roster(RULES))
+
+
+def test_the_numbers_in_the_readme_prose_are_what_the_script_counts():
+    comparison = sample_comparison()
+    engine = comparison["orders"]["Engine score"]
+    biggest = comparison["orders"]["Biggest first"]
+    engaged = comparison["orders"]["Most recently engaged first"]
+    section = readme_benchmark_section()
+
+    assert "each of the {} sample books of {} accounts".format(
+        comparison["books"], comparison["accounts_per_book"]
+    ) in section
+    assert "in the first {}, the accounts a BDR works first ({} places in all)".format(
+        benchmark.WORKED_FIRST, comparison["places"]
+    ) in section
+    assert "only {} of the {} Tier A and B accounts".format(
+        biggest["tier_a_or_b"], comparison["tier_a_or_b_total"]
+    ) in section
+    assert "({} with no timing signal, against the engine's {})".format(
+        engaged["no_timing_signal"], engine["no_timing_signal"]
+    ) in section
+    # The prose says most recently engaged first "wins one column". Keep that true.
+    assert engaged["no_timing_signal"] < engine["no_timing_signal"]
+
+
+def test_the_numbers_in_the_changelog_line_are_what_the_script_counts():
+    comparison = sample_comparison()
+    engine = comparison["orders"]["Engine score"]
+    biggest = comparison["orders"]["Biggest first"]
+    engaged = comparison["orders"]["Most recently engaged first"]
+    changelog = (PROJECT_FOLDER / "CHANGELOG.md").read_text()
+    line = next((l for l in changelog.splitlines() if l.startswith("- `python benchmark.py`")), "")
+
+    assert line, "CHANGELOG.md has no line starting '- `python benchmark.py`'"
+    assert "each of the {} sample books".format(comparison["books"]) in line
+    assert "in the first {},".format(benchmark.WORKED_FIRST) in line
+    assert (
+        "the engine puts {} of the {} Tier A and B accounts first, "
+        "biggest first {} and most recently engaged first {};".format(
+            engine["tier_a_or_b"], comparison["tier_a_or_b_total"], biggest["tier_a_or_b"], engaged["tier_a_or_b"]
+        )
+    ) in line
+    assert "({}, against the engine's {})".format(engaged["no_timing_signal"], engine["no_timing_signal"]) in line

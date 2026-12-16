@@ -60,10 +60,10 @@ Benchmark
 - A README section, "How it compares with a plain sorted list", with the table and what it does not prove: the sample has no meetings, and the engine is counted with its own rules.
 
 Tests
-- 455 automated tests. The Salesforce tests run against a stand-in that answers the way the real org does, and a safety net makes any test fail at once if it tries to reach the real network.
+- 457 automated tests. The Salesforce tests run against a stand-in that answers the way the real org does, and a safety net makes any test fail at once if it tries to reach the real network.
 - Tests that read the workflow files and fail if a safety rule is loosened: an action named by a tag, wider permissions, a risky trigger, an install without checksums, or a credential anywhere except the two agreed steps, however it is written.
 - Tests that read the dashboard files and fail if a promise is broken: My Accounts no longer loads as the viewer or shows other people's accounts, a report counts accounts that were never scored, a file names a person, the viewer permission set grants more than reading, a number or chart tile draws a report it cannot show, or the BDR tile cuts off part of the team.
-- A test that reads the README's benchmark table and fails if any number differs from what `benchmark.py` counts on the sample.
+- Tests that read the README's benchmark table and prose and the changelog's benchmark line, and fail if any number differs from what `benchmark.py` counts on the sample.
 
 ### Changed
 

@@ -1,6 +1,6 @@
 # Benchmark plan: the engine against a plain sorted list
 
-Status: proposed, awaiting approval. Source of agreement: the owner's answers in chat on 2026-12-16: "build a benchmark against a plain sorted list", then question 1 "1" (measure how the lists differ in order, not meetings booked), question 2 "biggest first and most recently engaged", question 3 "script plus a short README section", question 4 "yes, in v0.1.0".
+Status: approved by the owner on 2026-12-16 ("go"), with the defaults as written. Source of agreement: the owner's answers in chat on 2026-12-16: "build a benchmark against a plain sorted list", then question 1 "1" (measure how the lists differ in order, not meetings booked), question 2 "biggest first and most recently engaged", question 3 "script plus a short README section", question 4 "yes, in v0.1.0".
 
 This plan adds one item to SPEC.md ("In scope for v0.1", "Done when" and the Decisions table). Approving the plan approves that addition; slice 2 writes it.
 
@@ -104,6 +104,8 @@ Approving this plan authorizes slices 1 and 2 on the branch `benchmark`, the SPE
 - 2026-12-16: The new SPEC "Done when" item stays unticked until the independent check passes; it is ticked in the release phase, with the rest of "SPEC.md matches what was built".
 
 ### Deviations
+
+- 2026-12-16: The README section's lead is three sentences, not the planned two; the third defines "timing signal", which the table's last column needs, and the independent check of d2f0775 flagged the difference.
 
 ### Tradeoffs
 
