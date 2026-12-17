@@ -196,7 +196,7 @@ Salesforce credentials live in GitHub Actions secrets and a local `.env` file th
 
 Agreed on 2026-12-17 in `docs/plans/hubspot.md`, which holds the full design. Salesforce is unchanged: no new field, and no change to its files.
 
-**What it does.** One command scores the made-up accounts of a second made-up seller, Northwind Ops, and writes the results to HubSpot companies in a developer test account. Each account also gets a why-now line.
+**What it does.** One command scores the made-up accounts of a second made-up seller, Northwind Ops, and writes the results to HubSpot companies in a developer test account. Each scored account also gets a why-now line.
 
 **The why-now line.** A trigger is something dated that happened at an account and is a reason to reach out now. The seller's rules file sets the triggers, their age limits and their wording. The line names every trigger that earned points, most points first, then the newest, then the order of the rules file. It shows the date itself and says only what happened. A scored account with no trigger says "No trigger yet." An account that needs review has no line.
 

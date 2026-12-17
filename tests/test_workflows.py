@@ -116,9 +116,9 @@ def find_credential_problems(workflow, salesforce_commands=(), agreed=AGREED_SEC
         with_secrets = {name: value for name, value in env.items() if mentions_secrets({name: value})}
         if step.get("run", "").strip() in salesforce_commands:
             if with_secrets != agreed:
-                problems.append("a Salesforce step must be given exactly the three agreed secrets")
+                problems.append("a step that may have credentials must be given exactly the agreed ones")
         elif with_secrets:
-            problems.append("a step that does not talk to Salesforce is given a secret")
+            problems.append("a step that may not have credentials is given a secret")
     outside_the_steps = copy.deepcopy(workflow)
     for job in outside_the_steps.get("jobs", {}).values():
         job.pop("steps", None)
@@ -459,6 +459,16 @@ def test_a_hubspot_step_must_be_given_exactly_the_one_key_in_the_one_agreed_form
     workflow = hubspot_workflow()
     hubspot_step(workflow, command)["env"] = env
     assert find_credential_problems(workflow, HUBSPOT_COMMANDS, HUBSPOT_SECRET) != []
+
+
+def test_a_fault_in_the_hubspot_workflow_is_not_reported_as_a_salesforce_one():
+    workflow = hubspot_workflow()
+    hubspot_step(workflow, HUBSPOT_WRITE_COMMAND)["env"] = {}
+    install_step(workflow)["env"] = HUBSPOT_SECRET
+    assert sorted(find_credential_problems(workflow, HUBSPOT_COMMANDS, HUBSPOT_SECRET)) == [
+        "a step that may have credentials must be given exactly the agreed ones",
+        "a step that may not have credentials is given a secret",
+    ]
 
 
 def test_the_salesforce_steps_may_not_be_given_the_hubspot_key():

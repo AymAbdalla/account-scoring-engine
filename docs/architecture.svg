@@ -63,7 +63,7 @@
   <rect x="450" y="630" width="360" height="105" rx="10" fill="#ffffff" stroke="#cfcdc6" stroke-width="2"/>
   <text x="630" y="668" text-anchor="middle" font-size="22" font-weight="600" fill="#1f1f1f">HubSpot test account</text>
   <text x="630" y="698" text-anchor="middle" font-size="18" fill="#5c5c5c">250 companies for a second made-up</text>
-  <text x="630" y="722" text-anchor="middle" font-size="18" fill="#5c5c5c">seller, each with a why-now line</text>
+  <text x="630" y="722" text-anchor="middle" font-size="18" fill="#5c5c5c">seller; each scored one says why now</text>
 
   <!-- Reps -->
   <line x1="1075" y1="570" x2="1075" y2="626" stroke="#b4b2ab" stroke-width="2" marker-end="url(#arrow)"/>
