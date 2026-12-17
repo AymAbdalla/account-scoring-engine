@@ -58,8 +58,9 @@ It prints the tier counts, the top 10 accounts with every reason, and the accoun
 
 - **A new buyer is a new folder.** Copy `buyers/northwind-demo/`, change the rules in its `weights.yaml`, and list the type of every field the rules read under `fields` (`whole_number`, `yes_no` or `text`). If the CSV's headers differ from the field names, say which header holds which field under `columns`.
 - **Same engine, same meaning.** Segments, every reason, tiers and Needs review work exactly as in the sample demo. There is no territory check here, because an exported list has no BDR roster.
-- **Bad input stops it before anything is written.** A cell that isn't its type ("four" for a number, "maybe" for yes or no), a missing or repeated id, or a rules field with no type ends the run with every problem listed by row, column and value. An empty cell means unknown, never no.
-- **Safe to open in a spreadsheet.** A cell that starts with `=`, `+`, `-` or `@` is written with a leading apostrophe, so Excel or Google Sheets won't run it as a formula. Output only goes inside `output/`.
+- **Bad input stops it before anything is written.** A cell that isn't its type ("four" for a number, "maybe" for yes or no), a number below zero, a missing or repeated id, or two columns for the same field ends the run with every problem listed by row, column and value. So does a mistake in the rules file, such as a rule with no points or a gap between two segments. Save the CSV as UTF-8.
+- **Missing data is shown, not guessed.** An empty cell means unknown, never no. If a field has no column at all, for example because its header is misspelled, the run carries on and names the field and the headers it looked for.
+- **Safe to open in a spreadsheet.** A cell that starts with `=`, `+`, `-` or `@` is written with a leading apostrophe, so Excel or Google Sheets won't run it as a formula. Output only goes inside `output/`, and never over `output/scores.json`, the sample demo's results.
 
 ## Running it on GitHub
 

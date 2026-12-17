@@ -6,6 +6,7 @@ engaged within 30 days 10; tiers A 75, B 55, C 35, D 0.
 """
 import csv
 import hashlib
+import os
 import shutil
 from pathlib import Path
 
@@ -28,7 +29,8 @@ def write_csv(tmp_path, body, header=HEADER, name="accounts.csv"):
 
 def score_text(tmp_path, body, header=HEADER):
     rules = load_buyer(DEMO)
-    return score_accounts(read_accounts(write_csv(tmp_path, body, header), rules), rules)
+    accounts, _ = read_accounts(write_csv(tmp_path, body, header), rules)
+    return score_accounts(accounts, rules)
 
 
 def test_full_match_scores_with_every_reason_highest_first(tmp_path):
@@ -329,6 +331,8 @@ def test_an_unknown_check_is_refused(tmp_path):
     ("  - name: D\n    min_score: 0\n", "  - name: D\n", 'Tier "D" needs a number for min_score.'),
     ("  - name: A\n    min_score: 75\n", "  - name: A\n    min_score: 5\n", "List the tiers from the highest min_score to the lowest; the first one reached wins."),
     ("max_reasons: 6\n", "max_reasons: all\n", 'max_reasons is "all"; it must be a whole number, 1 or more.'),
+    ("no_match_reason: No rules matched\n", "no_match_reason:\n", "no_match_reason must be text."),
+    ("    points: 20\n", "    points: -5\n", 'The lowest tier, "D", starts at 0, but an account can score -5. Add a tier that starts there.'),
     ("  LATAM:\n    - Brazil\n    - Mexico\n    - Argentina\n", "  LATAM: Brazil\n", 'countries_by_region "LATAM" must be a list of countries.'),
 ])
 def test_a_mistake_in_the_rules_is_named(tmp_path, old, new, expected):
@@ -346,6 +350,27 @@ def test_a_section_of_the_wrong_shape_is_named(tmp_path, key, kind):
     buyer.mkdir()
     (buyer / "weights.yaml").write_text(yaml.safe_dump(rules), encoding="utf-8")
     assert problems_in_rules(buyer) == ['"{}" in weights.yaml must be {}.'.format(key, kind)]
+
+
+@pytest.mark.parametrize("key", ["segments", "tiers"])
+def test_an_empty_list_the_engine_needs_is_named(tmp_path, key):
+    rules = yaml.safe_load((DEMO / "weights.yaml").read_text(encoding="utf-8"))
+    rules[key] = []
+    buyer = tmp_path / "empty-section-buyer"
+    buyer.mkdir()
+    (buyer / "weights.yaml").write_text(yaml.safe_dump(rules), encoding="utf-8")
+    assert problems_in_rules(buyer) == ['"{}" in weights.yaml is empty.'.format(key)]
+
+
+def test_a_buyer_with_no_country_table_still_loads(tmp_path):
+    # Regions earn no points, so a buyer may leave the table empty; every region is then unknown.
+    rules = yaml.safe_load((DEMO / "weights.yaml").read_text(encoding="utf-8"))
+    rules["countries_by_region"] = {}
+    buyer = tmp_path / "no-regions-buyer"
+    buyer.mkdir()
+    (buyer / "weights.yaml").write_text(yaml.safe_dump(rules), encoding="utf-8")
+    accounts, _ = read_accounts(DEMO / "accounts.csv", load_buyer(buyer))
+    assert {r["region"] for r in score_accounts(accounts, load_buyer(buyer))} == {None}
 
 
 def test_broken_yaml_is_named_with_its_line(tmp_path, capsys, out):
@@ -467,3 +492,19 @@ def test_a_line_break_in_a_name_cannot_start_a_new_printed_line(tmp_path, capsys
 def test_a_csv_path_that_is_a_folder_gets_a_plain_message(tmp_path, capsys, out):
     assert run_command(tmp_path, out) == 1
     assert "Nothing was scored or written: {} can't be opened".format(tmp_path) in capsys.readouterr().out
+
+
+def test_an_impossible_file_name_is_refused_before_scoring(capsys):
+    # No system allows a 300-character file name.
+    assert run_command(DEMO / "accounts.csv", PROJECT / "output" / ("x" * 300 + ".csv")) == 1
+    assert "Nothing was scored or written" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="the root user can write to a locked file")
+def test_a_results_file_that_cannot_be_saved_gets_a_plain_message(capsys, out):
+    out.parent.mkdir(exist_ok=True)
+    out.write_text("locked", encoding="utf-8")
+    out.chmod(0o444)  # read only
+    assert run_command(DEMO / "accounts.csv", out) == 1
+    assert "The results could not be saved to" in capsys.readouterr().out
+    assert out.read_text(encoding="utf-8") == "locked"

@@ -13,7 +13,7 @@ id_field: id
 name_field: name
 
 # The type of every field the rules read. A CSV cell is always text, so the
-# engine needs this to read it. Types: whole_number, yes_no, text.
+# engine needs this to read it. Types: whole_number (0 or more), yes_no, text.
 # An empty cell means "unknown", never "no".
 fields:
   id: text

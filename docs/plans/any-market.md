@@ -49,17 +49,26 @@ HubSpot or Salesforce as a source (slice 4 of the product plan), real signals fr
 
 - 2026-12-11: "Any CSV or public list" is read as any CSV; a public list is used by saving it as a CSV. Reading a CRM directly is slice 4.
 - 2026-12-11: Row numbers in problem messages count the header as row 1, so they match the row number a spreadsheet shows.
+- 2026-12-17 (fix round 1): "Every problem listed" means all of them are printed. The earlier cut at 20 is gone.
+- 2026-12-17 (fix round 1): "No bottom tier" means the lowest tier starts above the lowest score an account can get. That score is 0, or lower when a rule takes points away.
 
 ### Deviations
 
 - 2026-12-11: Added one check the plan did not list: a rule's check must suit its field's type (at_least and at_most need whole_number, is_true needs yes_no). Without it a mistyped rules file crashes mid-run instead of naming the rule. Test: test_a_check_on_the_wrong_kind_of_field_is_refused.
+- 2026-12-17 (fix round 1): The rules file check goes a little past the findings. It also refuses overlapping segments, tiers listed out of order, a top segment with a size limit, a section of the wrong shape, and a bad max_reasons or no_match_reason. Each one ended in a Python error or silently picked a segment or tier.
+- 2026-12-17 (fix round 1): Three crashes next to the findings were fixed too: a repeated id when the id's type is whole_number, a CSV path that can't be opened (a folder, for example), and a results file that can't be saved.
+- 2026-12-17 (fix round 1): The tests for a blank no_match_reason, an empty country table and a failed save were seen failing, but they are in the same commit as their code, so history does not show that failing run. The other failing tests have their own commit before the fix.
 
 ### Tradeoffs
 
 - 2026-12-11: A bad cell stops the whole run rather than flagging that one row, because a type mistake usually means the column map or the export is wrong for every row. An account that only fits no segment is still flagged and the run carries on, as in the main engine.
 - 2026-12-11: The output CSV drops the territory columns, because this command runs no territory check.
+- 2026-12-17 (fix round 1): Two columns for one field stop the run instead of preferring one, because either choice would be a guess.
+- 2026-12-17 (fix round 1): A field with no column is a warning, not a stop, because a real list often lacks a field. Only the id column is required.
+- 2026-12-17 (fix round 1): A number below zero is refused in every whole_number field. A buyer whose rules need negative numbers, such as headcount growth, would need a new field type.
+- 2026-12-17 (fix round 1): `--out` with a new folder inside `output/` makes that folder instead of refusing it.
 
 ### Open questions
 
 - 2026-12-11: in_list matches text exactly, so an export that writes "Logistics" won't match the rule's "logistics". Lower-casing both sides is a small engine change that would also touch the sample demo; left for the owner to decide.
-- 2026-12-11: `tests/test_sample_data.py` could not run in the build environment because the Faker library isn't installed there; the other 450 tests passed. Not affected by this slice, but not run.
+- 2026-12-11: `tests/test_sample_data.py` could not run in the build environment because the Faker library isn't installed there; the other 450 tests passed. Not affected by this slice, but not run. Closed 2026-12-17: the full suite, those tests included, passes on the owner's Mac.
