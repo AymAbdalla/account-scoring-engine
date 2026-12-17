@@ -10,7 +10,12 @@ Only list an item here once it's built and checked.
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+Any buyer, any CSV
+- `score_csv.py` scores any CSV of accounts against any buyer's rules in one command: tier counts, the top 10 with every reason, the accounts that need review, and a ranked CSV in `output/`. It uses the same engine as the sample data.
+- A buyer folder holds that buyer's `weights.yaml`, with the type of each field and an optional map from CSV headers to fields. A made-up demo buyer, Northwind Ops, comes with 20 sample accounts.
+- A bad cell, a missing or repeated id, or a rules field with no type stops the command before anything is written, and every problem is listed by row, column and value. Cells that a spreadsheet could run as a formula are written with a leading apostrophe.
 
 ## [0.1.0] - 2026-12-16
 
