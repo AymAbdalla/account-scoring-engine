@@ -1,0 +1,607 @@
+{
+  "account": {
+    "status": 200,
+    "answer": {
+      "portalId": 9000000000,
+      "accountType": "DEVELOPER_TEST",
+      "timeZone": "UTC",
+      "companyCurrency": "USD",
+      "additionalCurrencies": [],
+      "utcOffset": "+00:00",
+      "utcOffsetMilliseconds": 0,
+      "portalName": "Made-up Test Account",
+      "createdAt": 1700000000000,
+      "uiDomain": "app.example.com",
+      "dataHostingLocation": "na1"
+    }
+  },
+  "wrong_key": {
+    "status": 401,
+    "answer": {
+      "status": "error",
+      "message": "Made-up message.",
+      "correlationId": "00000000-0000-0000-0000-000000000000",
+      "category": "INVALID_AUTHENTICATION"
+    }
+  },
+  "missing_property": {
+    "status": 404,
+    "answer": {
+      "status": "error",
+      "message": "Made-up message.",
+      "correlationId": "00000000-0000-0000-0000-000000000000",
+      "context": {},
+      "category": "OBJECT_NOT_FOUND",
+      "subCategory": "Properties.PROPERTY_NOT_FOUND"
+    }
+  },
+  "groups": {
+    "status": 200,
+    "answer": {
+      "results": [
+        {
+          "name": "companyinformation",
+          "label": "Company information",
+          "displayOrder": 1,
+          "archived": false
+        }
+      ]
+    }
+  },
+  "properties": {
+    "status": 200,
+    "answer": {
+      "results": [
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "name",
+          "label": "Company name",
+          "type": "string",
+          "fieldType": "text",
+          "description": "The name of the company or organization.",
+          "groupName": "companyinformation",
+          "options": [],
+          "displayOrder": 0,
+          "calculated": false,
+          "externalOptions": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "hubspotDefined": true,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": true,
+            "readOnlyValue": false
+          },
+          "formField": true,
+          "dataSensitivity": "non_sensitive"
+        }
+      ]
+    }
+  },
+  "engine_properties": {
+    "status": 200,
+    "answer": {
+      "results": [
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_last_scored",
+          "label": "Last Scored",
+          "type": "datetime",
+          "fieldType": "date",
+          "description": "When the engine last scored the account.",
+          "groupName": "engine_account_scoring",
+          "options": [],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        },
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_region",
+          "label": "Region",
+          "type": "enumeration",
+          "fieldType": "select",
+          "description": "The region of the company's headquarters country.",
+          "groupName": "engine_account_scoring",
+          "options": [
+            {
+              "label": "North America",
+              "value": "North America",
+              "displayOrder": 0,
+              "hidden": false
+            },
+            {
+              "label": "EMEA",
+              "value": "EMEA",
+              "displayOrder": 1,
+              "hidden": false
+            },
+            {
+              "label": "APAC",
+              "value": "APAC",
+              "displayOrder": 2,
+              "hidden": false
+            },
+            {
+              "label": "LATAM",
+              "value": "LATAM",
+              "displayOrder": 3,
+              "hidden": false
+            }
+          ],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        },
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_review_note",
+          "label": "Review Note",
+          "type": "string",
+          "fieldType": "text",
+          "description": "Why the account was not scored. Empty unless a person needs to look at it.",
+          "groupName": "engine_account_scoring",
+          "options": [],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        },
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_sample_id",
+          "label": "Sample ID",
+          "type": "string",
+          "fieldType": "text",
+          "description": "The made-up account's own id. The engine finds the company by it.",
+          "groupName": "engine_account_scoring",
+          "options": [],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": true,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        },
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_score",
+          "label": "Score",
+          "type": "number",
+          "fieldType": "number",
+          "description": "The points the account earned from the seller's rules. Empty when the account needs review.",
+          "groupName": "engine_account_scoring",
+          "options": [],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        },
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_segment",
+          "label": "Segment",
+          "type": "enumeration",
+          "fieldType": "select",
+          "description": "The company's size band, from its employee count.",
+          "groupName": "engine_account_scoring",
+          "options": [
+            {
+              "label": "SMB",
+              "value": "SMB",
+              "displayOrder": 0,
+              "hidden": false
+            },
+            {
+              "label": "Mid-Market",
+              "value": "Mid-Market",
+              "displayOrder": 1,
+              "hidden": false
+            },
+            {
+              "label": "Sub-Enterprise",
+              "value": "Sub-Enterprise",
+              "displayOrder": 2,
+              "hidden": false
+            },
+            {
+              "label": "Enterprise",
+              "value": "Enterprise",
+              "displayOrder": 3,
+              "hidden": false
+            },
+            {
+              "label": "Large Enterprise",
+              "value": "Large Enterprise",
+              "displayOrder": 4,
+              "hidden": false
+            }
+          ],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        },
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_tier",
+          "label": "Tier",
+          "type": "enumeration",
+          "fieldType": "select",
+          "description": "A is the best fit right now, D the weakest.",
+          "groupName": "engine_account_scoring",
+          "options": [
+            {
+              "label": "A",
+              "value": "A",
+              "displayOrder": 0,
+              "hidden": false
+            },
+            {
+              "label": "B",
+              "value": "B",
+              "displayOrder": 1,
+              "hidden": false
+            },
+            {
+              "label": "C",
+              "value": "C",
+              "displayOrder": 2,
+              "hidden": false
+            },
+            {
+              "label": "D",
+              "value": "D",
+              "displayOrder": 3,
+              "hidden": false
+            }
+          ],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        },
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_top_reasons",
+          "label": "Top Reasons",
+          "type": "string",
+          "fieldType": "textarea",
+          "description": "Why the account has its score, most points first.",
+          "groupName": "engine_account_scoring",
+          "options": [],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        },
+        {
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "name": "engine_why_now",
+          "label": "Why Now",
+          "type": "string",
+          "fieldType": "textarea",
+          "description": "What happened at the account, and on which date.",
+          "groupName": "engine_account_scoring",
+          "options": [],
+          "createdUserId": "9000000000",
+          "updatedUserId": "9000000000",
+          "displayOrder": -1,
+          "calculated": false,
+          "externalOptions": false,
+          "archived": false,
+          "hasUniqueValue": false,
+          "hidden": false,
+          "modificationMetadata": {
+            "archivable": true,
+            "readOnlyDefinition": false,
+            "readOnlyValue": false
+          },
+          "formField": false,
+          "dataSensitivity": "non_sensitive"
+        }
+      ]
+    }
+  },
+  "group_exists": {
+    "status": 409,
+    "answer": {
+      "status": "error",
+      "message": "Made-up message.",
+      "correlationId": "00000000-0000-0000-0000-000000000000",
+      "groupsErrorCode": "GROUP_EXISTS"
+    }
+  },
+  "property_exists": {
+    "status": 409,
+    "answer": {
+      "status": "error",
+      "message": "Made-up message.",
+      "correlationId": "00000000-0000-0000-0000-000000000000",
+      "context": {},
+      "category": "OBJECT_ALREADY_EXISTS",
+      "subCategory": "Properties.PROPERTY_WITH_NAME_EXISTS"
+    }
+  },
+  "upsert_new": {
+    "status": 200,
+    "answer": {
+      "completedAt": "2026-12-17T12:00:00.000Z",
+      "status": "COMPLETE",
+      "startedAt": "2026-12-17T12:00:00.000Z",
+      "results": [
+        {
+          "id": "9000000001",
+          "properties": {
+            "createdate": "2026-12-17T12:00:00.000Z",
+            "engine_last_scored": "2026-12-17T12:00:00Z",
+            "engine_region": "EMEA",
+            "engine_review_note": "Note 1",
+            "engine_sample_id": "probe-one",
+            "engine_score": "85.0",
+            "engine_segment": "Enterprise",
+            "engine_tier": "A",
+            "engine_top_reasons": "One; Two",
+            "engine_why_now": "Raised funding, reported 2026-11-20.",
+            "hs_object_id": "9000000001",
+            "name": "Probe One"
+          },
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "archived": false,
+          "url": "https://app.example.com/made-up",
+          "new": true
+        },
+        {
+          "id": "9000000002",
+          "properties": {
+            "createdate": "2026-12-17T12:00:00.000Z",
+            "engine_last_scored": "2026-12-17T12:00:00Z",
+            "engine_region": "EMEA",
+            "engine_review_note": "Note 2",
+            "engine_sample_id": "probe-two",
+            "engine_score": "85.0",
+            "engine_segment": "Enterprise",
+            "engine_tier": "A",
+            "engine_top_reasons": "One; Two",
+            "engine_why_now": "Raised funding, reported 2026-11-20.",
+            "hs_object_id": "9000000002",
+            "name": "Probe Two"
+          },
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "archived": false,
+          "url": "https://app.example.com/made-up",
+          "new": true
+        }
+      ]
+    }
+  },
+  "upsert_update": {
+    "status": 200,
+    "answer": {
+      "completedAt": "2026-12-17T12:00:00.000Z",
+      "status": "COMPLETE",
+      "startedAt": "2026-12-17T12:00:00.000Z",
+      "results": [
+        {
+          "id": "9000000001",
+          "properties": {
+            "createdate": "2026-12-17T12:00:00.000Z",
+            "engine_review_note": "",
+            "engine_score": "",
+            "engine_segment": "",
+            "engine_tier": "",
+            "engine_top_reasons": "",
+            "engine_why_now": "",
+            "hs_object_id": "9000000001"
+          },
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "archived": false,
+          "url": "https://app.example.com/made-up",
+          "new": false
+        }
+      ]
+    }
+  },
+  "upsert_one_bad": {
+    "status": 400,
+    "answer": {
+      "status": "error",
+      "message": "Made-up message.",
+      "correlationId": "00000000-0000-0000-0000-000000000000",
+      "errors": [
+        {
+          "message": "Made-up message.",
+          "code": "INVALID_OPTION",
+          "context": {
+            "propertyName": [
+              "engine_tier"
+            ]
+          }
+        }
+      ],
+      "category": "VALIDATION_ERROR"
+    }
+  },
+  "upsert_one_bad_trace": {
+    "status": 207,
+    "answer": {
+      "completedAt": "2026-12-17T12:00:00.000Z",
+      "status": "COMPLETE",
+      "startedAt": "2026-12-17T12:00:00.000Z",
+      "results": [
+        {
+          "id": "9000000002",
+          "properties": {
+            "createdate": "2026-12-17T12:00:00.000Z",
+            "engine_review_note": "good True",
+            "hs_object_id": "9000000002"
+          },
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "archived": false,
+          "objectWriteTraceId": "probe-two",
+          "url": "https://app.example.com/made-up",
+          "new": false
+        }
+      ],
+      "errors": [
+        {
+          "status": "error",
+          "category": "VALIDATION_ERROR",
+          "message": "Made-up message.",
+          "context": {
+            "objectWriteTraceId": [
+              "probe-one"
+            ]
+          }
+        }
+      ],
+      "numErrors": 1
+    }
+  },
+  "read_some_missing": {
+    "status": 207,
+    "answer": {
+      "completedAt": "2026-12-17T12:00:00.000Z",
+      "status": "COMPLETE",
+      "startedAt": "2026-12-17T12:00:00.000Z",
+      "results": [
+        {
+          "id": "9000000001",
+          "properties": {
+            "createdate": "2026-12-17T12:00:00.000Z",
+            "engine_last_scored": "2026-12-17T12:00:00Z",
+            "engine_region": "EMEA",
+            "engine_review_note": "Note 1",
+            "engine_sample_id": "probe-one",
+            "engine_score": "85.0",
+            "engine_segment": "Enterprise",
+            "engine_tier": "A",
+            "engine_top_reasons": "One; Two",
+            "engine_why_now": "Raised funding, reported 2026-11-20.",
+            "hs_object_id": "9000000001",
+            "name": "Probe One"
+          },
+          "createdAt": "2026-12-17T12:00:00.000Z",
+          "updatedAt": "2026-12-17T12:00:00.000Z",
+          "archived": false,
+          "url": "https://app.example.com/made-up"
+        }
+      ],
+      "errors": [
+        {
+          "status": "error",
+          "category": "OBJECT_NOT_FOUND",
+          "message": "Made-up message.",
+          "context": {
+            "ids": [
+              "probe-none"
+            ]
+          }
+        }
+      ],
+      "numErrors": 1
+    }
+  }
+}

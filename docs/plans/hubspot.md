@@ -224,12 +224,34 @@ These still need their own yes: pushing, opening a pull request, merging, adding
 
 ## Decisions during build
 
-Empty at approval. The builder adds one dated line per call, when the call is made.
+The builder adds one dated line per call, when the call is made.
+
+### Fog answers
+
+Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up companies that were deleted afterwards. None of them breaks the design.
+
+- 2026-12-17: Can a service key ask for the account type? Yes, with the four scopes it has. HubSpot answers `DEVELOPER_TEST`.
+- 2026-12-17: Does an empty value clear a field through an upsert? Yes, for a text, a number, a dropdown and a long-text field. A cleared field reads back as empty text, and a field that was never set reads back as `null`.
+- 2026-12-17: Does an upsert leave a field alone when it is left out? Yes. The name, the region and the last-scored time stayed as they were.
+- 2026-12-17: Is a whole batch refused when one company is bad? Yes: HTTP 400, and the good company in the batch was not changed. If each company carries HubSpot's optional `objectWriteTraceId`, only the bad one is refused: HTTP 207, and the good one is saved.
+- 2026-12-17: What comes back for a sample id HubSpot does not have? HTTP 207, with the companies it found and one `OBJECT_NOT_FOUND` error that lists the missing ids.
+- 2026-12-17: Can a company be read back straight after it is written? Yes. The first read matched, 0.2 seconds later, after a create and after an update.
+- 2026-12-17: Are two sample ids that differ only in capitals the same to HubSpot? No. `probe-one` and `probe-ONE` became two companies, so the refusal in `write_hubspot.py` is needed.
+- 2026-12-17: Can a sample id be used again after its company is deleted? Yes. HubSpot makes a new company with a new record id.
 
 ### Interpretations
 
+- 2026-12-17 (hs-1): "Every property exists with the right choices" means exactly the plan's choices. A choice HubSpot has and the engine doesn't know is a problem too, and the message does not repeat it, because someone else wrote it.
+- 2026-12-17 (hs-1): "Tries again, at most 4 times" means 5 tries in all, after waits of 2, 4, 8 and 16 seconds. Together that is longer than the 10 seconds HubSpot counts its limit over.
+- 2026-12-17 (hs-1): The waiting and trying again is built now, in the one client, because setup and the check use it too.
+
 ### Deviations
+
+- 2026-12-17 (hs-1): When HubSpot says the key lacks a scope, the message also names the scope to add. The name comes from this project, not from HubSpot's reply.
+- 2026-12-17 (hs-1): The throwaway script made four records, not three, all with ids that start with `probe-`. Testing whether an id can be used again meant making one of the three a second time. All four were deleted, and the account had no companies left.
 
 ### Tradeoffs
 
 ### Open questions
+
+- 2026-12-17 (hs-1): HubSpot's page on account types says a developer test account is renewed by hand, or by an API call that uses an OAuth token from an app in the same developer account. It does not mention service keys. So a run with this key may not keep the account open past 90 days, which the No schedule decision assumes. To be safe, renew it by hand: Development > Testing > Test Accounts > Actions.

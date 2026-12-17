@@ -1,0 +1,44 @@
+{
+  "group": {"name": "engine_account_scoring", "label": "Account Scoring"},
+  "properties": [
+    {
+      "name": "engine_sample_id", "label": "Sample ID", "type": "string", "fieldType": "text", "hasUniqueValue": true,
+      "description": "The made-up account's own id. The engine finds the company by it."
+    },
+    {
+      "name": "engine_score", "label": "Score", "type": "number", "fieldType": "number",
+      "description": "The points the account earned from the seller's rules. Empty when the account needs review."
+    },
+    {
+      "name": "engine_tier", "label": "Tier", "type": "enumeration", "fieldType": "select",
+      "choices": ["A", "B", "C", "D"],
+      "description": "A is the best fit right now, D the weakest."
+    },
+    {
+      "name": "engine_segment", "label": "Segment", "type": "enumeration", "fieldType": "select",
+      "choices": ["SMB", "Mid-Market", "Sub-Enterprise", "Enterprise", "Large Enterprise"],
+      "description": "The company's size band, from its employee count."
+    },
+    {
+      "name": "engine_region", "label": "Region", "type": "enumeration", "fieldType": "select",
+      "choices": ["North America", "EMEA", "APAC", "LATAM"],
+      "description": "The region of the company's headquarters country."
+    },
+    {
+      "name": "engine_top_reasons", "label": "Top Reasons", "type": "string", "fieldType": "textarea",
+      "description": "Why the account has its score, most points first."
+    },
+    {
+      "name": "engine_why_now", "label": "Why Now", "type": "string", "fieldType": "textarea",
+      "description": "What happened at the account, and on which date."
+    },
+    {
+      "name": "engine_review_note", "label": "Review Note", "type": "string", "fieldType": "text",
+      "description": "Why the account was not scored. Empty unless a person needs to look at it."
+    },
+    {
+      "name": "engine_last_scored", "label": "Last Scored", "type": "datetime", "fieldType": "date",
+      "description": "When the engine last scored the account."
+    }
+  ]
+}
