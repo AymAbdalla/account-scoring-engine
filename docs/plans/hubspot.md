@@ -248,6 +248,8 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 - 2026-12-17 (hs-2): "Anything else is a named problem" for `why_now` also covers a rule that earns no points or takes points away, because the line may never name a trigger that earned none. The id, name and region fields can't be dates.
 - 2026-12-17 (hs-2): If the rules spell one word two ways for the same field, such as "Logistics" and "logistics", the rules file is refused. A cell can be changed to only one of them, so the other rule would silently stop matching.
 - 2026-12-17 (hs-2): A bad `--as-of` is a named problem and exits 1, like a bad cell.
+- 2026-12-17 (hs-3): The 250 accounts are NW-1001 to NW-1250. The 20 hand-checked accounts are NW-001 to NW-020, so if both lists were ever written to one HubSpot account, no two companies would share a record.
+- 2026-12-17 (hs-3): "No date within two days of an age limit" means at least 3 days away from it. The newest date is also 3 days old, so a computer in a time zone that is still on the day before doesn't see a date in the future.
 
 ### Deviations
 
