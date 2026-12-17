@@ -252,6 +252,10 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 - 2026-12-17 (hs-3): "No date within two days of an age limit" means at least 3 days away from it. The newest date is also 3 days old, so a computer in a time zone that is still on the day before doesn't see a date in the future.
 - 2026-12-17 (hs-2, fix round 1): A `why_now` text that ends in a full stop is a named problem too. The line adds its own, so it would print two. Refused rather than quietly stripped, because the rules file is then always what gets printed.
 - 2026-12-17 (fix round 1, for hs-5): The README needs three changes: `--as-of 2026-12-17` in the command, the reason for it, and `date` in the list of field types.
+- 2026-12-17 (hs-4): "Text lengths" means 65,536 characters for every text field, HubSpot's documented limit. Its docs don't give a separate limit for the company name or for a unique property, so the same one is used.
+- 2026-12-17 (hs-4): Only reading back decides the counts. A write that got no answer but was saved counts as written, and one that HubSpot accepted but changed counts as failed. Because Last Scored is different on every run, old values can't pass for new ones.
+- 2026-12-17 (hs-4): "Wait and read it again, at most 3 times" uses waits of 1, 2 and 4 seconds, and asks again only for the companies that are missing or different.
+- 2026-12-17 (hs-4): A lookup answer that neither returns a sample id nor lists it as missing stops the run before any write. Guessing "new" would send a name, which could overwrite one a person has changed.
 
 ### Deviations
 
@@ -262,6 +266,8 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 - 2026-12-17 (hs-2): Existing tests that changed, all in `tests/test_score_csv.py`. (1) The tests that score yes/no columns now use `tests/fixtures/yes-no-seller`, a frozen copy of Northwind's version 1 rules and accounts, because version 2 has no yes/no columns. Their expected scores and messages are the same, and the default results name follows the folder name. (2) Every call to `read_accounts` and `score_accounts` passes the as-of date, which is now required so that the two can't count from different days. (3) The demo command test passes `--as-of 2026-12-17`. (4) The message that lists the field types now ends with "date".
 
 ### Tradeoffs
+
+- 2026-12-17 (hs-4): Each company is sent with HubSpot's `objectWriteTraceId`, so one bad company fails alone and the other 99 in its batch are saved. Without it HubSpot refuses all 100. The run still stops after that batch. The cost: a batch can be partly saved, which is why every company is read back.
 
 ### Open questions
 

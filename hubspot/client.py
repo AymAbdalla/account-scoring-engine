@@ -1,5 +1,6 @@
 """Talks to HubSpot: logs in with a service key, refuses any account that is not
-a developer test account, and reads and creates the engine's own properties.
+a developer test account, reads and creates the engine's own properties, and
+writes and reads companies.
 
 Property is HubSpot's word for a field on a record. A service key is the code a
 program uses to log in to one HubSpot account. It is sent with every request,
@@ -32,6 +33,9 @@ API_VERSION = "2026-09"  # the one dated version every path uses
 ACCOUNT_PATH = "/account-info/{}/details".format(API_VERSION)
 PROPERTIES_PATH = "/crm/properties/{}/companies".format(API_VERSION)
 GROUPS_PATH = PROPERTIES_PATH + "/groups"
+COMPANIES_PATH = "/crm/objects/{}/companies".format(API_VERSION)
+SAMPLE_ID = "engine_sample_id"  # the unique property companies are found by
+MAX_COMPANIES_PER_REQUEST = 100  # HubSpot's limit for one batch
 TEST_ACCOUNT = "DEVELOPER_TEST"  # HubSpot's name for a developer test account
 TIMEOUT_SECONDS = 30  # give up on a request that gets no answer in this time
 WAITS = (2, 4, 8, 16)  # seconds before each new try; together longer than HubSpot's 10-second limit window
@@ -43,6 +47,8 @@ KEY_SHAPE = re.compile(r"[A-Za-z0-9-]+")
 CATEGORY = re.compile(r"[A-Z][A-Z_]{1,59}")
 READ_SCOPE = "crm.schemas.companies.read"
 CREATE_SCOPE = "crm.schemas.companies.write"
+COMPANY_READ_SCOPE = "crm.objects.companies.read"
+COMPANY_WRITE_SCOPE = "crm.objects.companies.write"
 DEFINITION_PATH = Path(__file__).resolve().parent / "properties.json"
 
 
@@ -72,6 +78,12 @@ def category_of(answer):
     """HubSpot's error category if it looks like one, or None."""
     category = answer.get("category") if isinstance(answer, dict) else None
     return category if isinstance(category, str) and CATEGORY.fullmatch(category) else None
+
+
+def items_in(answer, key):
+    """The dictionaries in one list of an answer. Anything else HubSpot might send there is left out."""
+    items = answer.get(key) if isinstance(answer, dict) else None
+    return [item for item in items if isinstance(item, dict)] if isinstance(items, list) else []
 
 
 def refused(status, answer, doing_what, scope=None):
@@ -134,6 +146,58 @@ class HubSpot:
                 for position, choice in enumerate(wanted["choices"])
             ]
         self._create(PROPERTIES_PATH, body, 'creating the property "{}"'.format(wanted["label"]))
+
+    def read_companies(self, sample_ids, names):
+        """Look up at most 100 companies. Returns {sample id: its fields}, without the ones HubSpot does not have.
+
+        HubSpot lists the ids it can't find. If it neither returns an id nor
+        lists it, this raises: taking that company for a new one would send it a
+        name, and could overwrite one a person has changed.
+        """
+        doing_what = "reading companies"
+        body = {
+            "idProperty": SAMPLE_ID, "inputs": [{"id": sample_id} for sample_id in sample_ids],
+            "properties": [SAMPLE_ID, *names], "propertiesWithHistory": [],
+        }
+        status, answer = self._ask("POST", COMPANIES_PATH + "/batch/read", doing_what, body)
+        if status not in (200, 207):  # 207: some were found and some were not
+            raise refused(status, answer, doing_what, COMPANY_READ_SCOPE)
+        found = {}
+        for company in items_in(answer, "results"):
+            fields = company.get("properties")
+            if isinstance(fields, dict) and isinstance(fields.get(SAMPLE_ID), str):
+                found[fields[SAMPLE_ID]] = fields
+        not_there = set()
+        for error in items_in(answer, "errors"):
+            context = error.get("context")
+            ids = context.get("ids") if isinstance(context, dict) else None
+            if category_of(error) == "OBJECT_NOT_FOUND" and isinstance(ids, list):
+                not_there.update(i for i in ids if isinstance(i, str))
+        if set(found) | not_there != set(sample_ids):
+            raise HubSpotError("HubSpot's answer did not account for every company while {}.".format(doing_what))
+        return found
+
+    def upsert_companies(self, fields_by_id):
+        """Update or create at most 100 companies, found by sample id.
+
+        The trace id makes HubSpot refuse only the bad companies, not all 100.
+        Returns a message if it refused some, or None. Sending the same
+        companies twice is safe. Only reading them back proves they were saved.
+        """
+        doing_what = "writing companies"
+        body = {"inputs": [
+            {"idProperty": SAMPLE_ID, "id": sample_id, "objectWriteTraceId": sample_id, "properties": fields}
+            for sample_id, fields in fields_by_id.items()
+        ]}
+        status, answer = self._ask("POST", COMPANIES_PATH + "/batch/upsert", doing_what, body)
+        if status not in (200, 207):
+            raise refused(status, answer, doing_what, COMPANY_WRITE_SCOPE)
+        errors = items_in(answer, "errors")
+        return str(refused(status, errors[0], doing_what)) if errors else None
+
+    def pause(self, seconds):
+        """Wait before looking again."""
+        self._wait(seconds)
 
     def _create(self, path, body, doing_what):
         """Create one thing. "Already exists" is fine: an earlier try may have been saved without an answer."""
