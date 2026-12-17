@@ -192,6 +192,44 @@ Salesforce credentials live in GitHub Actions secrets and a local `.env` file th
 - [x] The BDR dashboard, opened as each of the two real BDR users, shows tier counts that add up to that user's 30 accounts, lists no account of another BDR, and differs between the two users. This check depends on open items 5 and 6.
 - [x] `python benchmark.py` prints, for the 60 sample books, what the engine, biggest first and most recently engaged first each put in the first 10, and the README table matches it; a test fails if any number differs.
 
+## HubSpot and why now (added after v0.1)
+
+Agreed on 2026-12-17 in `docs/plans/hubspot.md`, which holds the full design. Salesforce is unchanged: no new field, and no change to its files.
+
+**What it does.** One command scores the made-up accounts of a second made-up seller, Northwind Ops, and writes the results to HubSpot companies in a developer test account. Each scored account also gets a why-now line.
+
+**The why-now line.** A trigger is something dated that happened at an account and is a reason to reach out now. The seller's rules file sets the triggers, their age limits and their wording. The line names every trigger that earned points, most points first, then the newest, then the order of the rules file. It shows the date itself and says only what happened. A scored account with no trigger says "No trigger yet." An account that needs review has no line.
+
+| HubSpot property | Type | Written by |
+|---|---|---|
+| Company name (HubSpot's own) | Text | First load only |
+| Sample ID | Text, unique | First load only; finds the company on later runs |
+| Score | Number | Engine, every run; emptied when the account needs review |
+| Tier | Dropdown (A, B, C, D) | Engine, every run; emptied when the account needs review |
+| Segment | Dropdown (the five segments) | Engine, every run; emptied when the account needs review |
+| Region | Dropdown (the four regions) | Engine, every run; left as it is when the country is unknown |
+| Top Reasons | Long text | Engine, every run; emptied when the account needs review |
+| Why Now | Long text | Engine, every run; emptied when the account needs review |
+| Review Note | Text | Engine, every run; empty unless the account needs review |
+| Last Scored | Date and time | Engine, every run |
+
+**Rules for a run.**
+
+1. **Test accounts only.** The engine asks HubSpot what kind of account it is before any other request, and stops unless the answer is a developer test account.
+2. **Check everything first.** One bad record means nothing is sent.
+3. **Upsert by Sample ID,** 100 at a time in ranking order. A rerun makes no duplicates. A company that exists keeps its name. Nothing is deleted and no owner is set.
+4. **Read back.** A company counts as written only when HubSpot returns it and every field matches what was sent.
+5. **Stop at the first batch with a failure,** print how many were written, failed and not sent, and exit with an error.
+
+**Run button.** A GitHub workflow, `score-hubspot`, runs it by hand. It has no schedule. The service key is a GitHub secret given to two steps only.
+
+**Done when.**
+
+- [x] Two runs in a row leave exactly 250 companies, with no duplicates, and every field matches the scored list (December 17).
+- [x] An account that loses its employee count loses its old score and gets a review note; one that loses its country keeps its region (December 17).
+- [x] A company name changed by hand is still there after a run (December 17).
+- [ ] A real run from the Run button on GitHub is green, and the 250 companies carry its time.
+
 ## Decisions and sources
 
 The rows below were decided by the owner in chat on 2026-11-15. Everything else added to this spec that day is the writer's and is marked "Proposed, not agreed" or listed under Open items.
@@ -232,6 +270,10 @@ The rows below were decided by the owner in chat on 2026-11-15. Everything else 
 | v0.1.0 ships without the demo video, which comes with a later release that shows real companies | chat, 2026-12-16: "ship without the video" |
 | The architecture diagram labels the 60 BDRs as sample data, two of them real users | chat, 2026-12-16: "yes, set it and fix the diagram too" |
 | That diagram fix ships folded into the v0.1.0 release branch, and pull request 18 is closed unmerged | chat, 2026-12-16: "fold the diagram fix into the release branch" |
+| HubSpot is the second CRM, for the made-up seller Northwind Ops; Salesforce stays as it is, with no new field | chat, 2026-12-17: "northwind ops for hubspot, keep salesforce as is" |
+| Made-up accounts first, then the real companies in a second release | chat, 2026-12-17: "both, sample accounts first then the real companies" |
+| Every scored account gets a why-now line written by rule; an AI-written line is for Tier A and B only, in the second release | chat, 2026-12-17: "every scored account, keep the AI one for tier A and B" |
+| The design, the run rules, the Run button with no schedule and the refusal of any account that is not a test account | chat, 2026-12-17: "I approve docs/plans/hubspot.md" |
 
 ## Open items
 

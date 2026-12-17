@@ -1,21 +1,21 @@
-Account ID,Company,Employees,HQ Country,Countries,Industry,Raised funding (last 6 months),New ops leader,Hiring surge,Days since last engaged
-NW-001,Harbor Freightline,1200,United States,4,logistics,yes,yes,no,12
-NW-002,Copperleaf Builders,340,Canada,1,construction,no,yes,yes,
-NW-003,Quill & Ledger,85,United Kingdom,1,software,no,no,no,90
-NW-004,Stonebridge Field Co,760,Germany,3,field services,yes,no,yes,45
-NW-005,Bluefin Fabrication,2100,Mexico,2,manufacturing,no,no,no,200
-NW-006,Lantern Analytics,150,United States,1,software,yes,no,yes,5
-NW-007,Redwood Haulage,55,Australia,1,logistics,no,no,no,
-NW-008,Northgate Assembly,5600,Japan,6,manufacturing,yes,yes,yes,3
-NW-009,Tidewater Services,30,United States,1,field services,yes,yes,yes,2
-NW-010,Pinecrest Clinics,410,Canada,1,healthcare,no,yes,no,20
-NW-011,Ironpeak Construction,980,Brazil,2,construction,no,no,yes,60
-NW-012,Silverline Retail,260,France,3,retail,yes,no,no,
-NW-013,Orchard Logistics,,United States,2,logistics,yes,no,yes,10
-NW-014,Kestrel Dispatch,190,Iceland,1,logistics,no,yes,no,25
-NW-015,Granite Works,1500,India,2,manufacturing,no,yes,yes,40
-NW-016,Meadow Foods,620,Netherlands,1,manufacturing,no,no,no,8
-NW-017,Falcon Fleet Care,95,Singapore,1,field services,no,no,yes,
-NW-018,Brightwater Labs,3300,Israel,2,biotech,yes,yes,no,15
-NW-019,Summit Rail Partners,4100,Argentina,3,logistics,no,no,no,100
-NW-020,Cedar Mechanical,210,United States,1,construction,yes,no,no,28
+Account ID,Company,Employees,HQ Country,Countries,Industry,Funding reported,New ops leader reported,Hiring surge reported,Last engaged
+NW-001,Harbor Freightline,1200,United States,4,logistics,2026-11-20,2026-12-02,2026-05-05,2026-12-05
+NW-002,Copperleaf Builders,340,Canada,1,construction,2026-04-21,2026-05-28,2026-11-14,
+NW-003,Quill & Ledger,85,United Kingdom,1,software,2025-11-17,2025-11-02,2026-01-10,2026-09-18
+NW-004,Stonebridge Field Co,760,Germany,3,field services,2026-10-14,2025-03-02,2026-10-07,2026-11-02
+NW-005,Bluefin Fabrication,2100,Mexico,2,manufacturing,2025-07-23,2025-08-06,2026-03-17,2026-05-31
+NW-006,Lantern Analytics,150,United States,1,software,2026-08-21,2024-12-27,2026-12-05,2026-12-12
+NW-007,Redwood Haulage,55,Australia,1,logistics,2026-03-04,2025-11-02,2025-09-13,
+NW-008,Northgate Assembly,5600,Japan,6,manufacturing,2026-12-08,2026-09-12,2026-09-03,2026-12-14
+NW-009,Tidewater Services,30,United States,1,field services,2026-07-19,2026-02-10,2026-10-29,2026-12-15
+NW-010,Pinecrest Clinics,410,Canada,1,healthcare,2026-01-21,2026-10-20,2026-05-05,2026-11-27
+NW-011,Ironpeak Construction,980,Brazil,2,construction,2026-04-21,2025-03-02,2026-07-10,2026-10-18
+NW-012,Silverline Retail,260,France,3,retail,2026-09-25,2025-08-06,2026-01-10,
+NW-013,Orchard Logistics,,United States,2,logistics,2026-11-05,2024-12-27,2026-09-20,2026-12-07
+NW-014,Kestrel Dispatch,190,Iceland,1,logistics,2025-11-17,2026-07-29,2026-03-17,2026-11-22
+NW-015,Granite Works,1500,India,2,manufacturing,2025-07-23,2026-03-30,2026-11-14,2026-11-07
+NW-016,Meadow Foods,620,Netherlands,1,manufacturing,2026-03-04,2025-11-02,2025-09-13,2026-12-09
+NW-017,Falcon Fleet Care,95,Singapore,1,field services,2026-01-21,2025-03-02,2026-10-07,
+NW-018,Brightwater Labs,3300,Israel,2,biotech,2026-10-30,2026-11-09,2026-05-05,2026-12-02
+NW-019,Summit Rail Partners,4100,Argentina,3,logistics,2026-04-21,2025-08-06,2026-01-10,2026-09-08
+NW-020,Cedar Mechanical,210,United States,1,construction,2026-10-14,2024-12-27,2026-03-17,2026-11-19

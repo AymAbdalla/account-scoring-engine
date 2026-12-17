@@ -1,0 +1,21 @@
+Account ID,Company,Employees,HQ Country,Countries,Industry,Raised funding (last 6 months),New ops leader,Hiring surge,Days since last engaged
+NW-001,Harbor Freightline,1200,United States,4,logistics,yes,yes,no,12
+NW-002,Copperleaf Builders,340,Canada,1,construction,no,yes,yes,
+NW-003,Quill & Ledger,85,United Kingdom,1,software,no,no,no,90
+NW-004,Stonebridge Field Co,760,Germany,3,field services,yes,no,yes,45
+NW-005,Bluefin Fabrication,2100,Mexico,2,manufacturing,no,no,no,200
+NW-006,Lantern Analytics,150,United States,1,software,yes,no,yes,5
+NW-007,Redwood Haulage,55,Australia,1,logistics,no,no,no,
+NW-008,Northgate Assembly,5600,Japan,6,manufacturing,yes,yes,yes,3
+NW-009,Tidewater Services,30,United States,1,field services,yes,yes,yes,2
+NW-010,Pinecrest Clinics,410,Canada,1,healthcare,no,yes,no,20
+NW-011,Ironpeak Construction,980,Brazil,2,construction,no,no,yes,60
+NW-012,Silverline Retail,260,France,3,retail,yes,no,no,
+NW-013,Orchard Logistics,,United States,2,logistics,yes,no,yes,10
+NW-014,Kestrel Dispatch,190,Iceland,1,logistics,no,yes,no,25
+NW-015,Granite Works,1500,India,2,manufacturing,no,yes,yes,40
+NW-016,Meadow Foods,620,Netherlands,1,manufacturing,no,no,no,8
+NW-017,Falcon Fleet Care,95,Singapore,1,field services,no,no,yes,
+NW-018,Brightwater Labs,3300,Israel,2,biotech,yes,yes,no,15
+NW-019,Summit Rail Partners,4100,Argentina,3,logistics,no,no,no,100
+NW-020,Cedar Mechanical,210,United States,1,construction,yes,no,no,28

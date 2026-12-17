@@ -4,9 +4,9 @@
 
 ▶ Demo video: _comes with a later release that shows real companies_ · Latest release: [v0.1.0](https://github.com/AymAbdalla/account-scoring-engine/releases/tag/v0.1.0) · [Changelog](CHANGELOG.md) · [Spec](SPEC.md) · [All rights reserved](LICENSE)
 
-**Built with:** Python, PyYAML and pytest; the Salesforce REST API with SOQL; Salesforce metadata (fields, permission sets, reports, dashboards and an app) deployed from source with the Salesforce CLI; GitHub Actions for tests, on-demand runs and the weekday schedule.
+**Built with:** Python, PyYAML and pytest; the Salesforce REST API with SOQL; the HubSpot CRM API; Salesforce metadata (fields, permission sets, reports, dashboards and an app) deployed from source with the Salesforce CLI; GitHub Actions for tests, on-demand runs and the weekday schedule.
 
-**Status:** the scoring engine, the territory check and the Salesforce write-back are built and tested, and the write-back is proven in a Salesforce Developer org with 1,800 sample accounts, including a write that Salesforce refused halfway. The Run button on GitHub is proven with real runs at 300 and at 1,800 accounts, each including a forced failure. The weekday schedule has run by itself on GitHub, on November 16 and 17, each time writing all 1,800 accounts with none failed. GitHub started both runs hours after 7:00 AM. The two Salesforce dashboards are built and seen working in the Developer org, one of them as two real BDR users. Two newer changes are proven in the org by a real run on November 18: every account lists every reason behind its score, and an account that fits no segment is flagged for review instead of stopping the run. That run ended `Scored 1794, needs review 6, written 1800, failed 0.`, and its counts match direct queries in the org. The scheduled run for Tuesday, December 15, which GitHub started at 12:41 AM Eastern the next day, ended the same way. A benchmark compares the engine's order with two plain sorted lists: see [How it compares with a plain sorted list](#how-it-compares-with-a-plain-sorted-list).
+**Status:** the scoring engine, the territory check and the Salesforce write-back are built and tested, and the write-back is proven in a Salesforce Developer org with 1,800 sample accounts, including a write that Salesforce refused halfway. The Run button on GitHub is proven with real runs at 300 and at 1,800 accounts, each including a forced failure. The weekday schedule has run by itself on GitHub, on November 16 and 17, each time writing all 1,800 accounts with none failed. GitHub started both runs hours after 7:00 AM. The two Salesforce dashboards are built and seen working in the Developer org, one of them as two real BDR users. Two newer changes are proven in the org by a real run on November 18: every account lists every reason behind its score, and an account that fits no segment is flagged for review instead of stopping the run. That run ended `Scored 1794, needs review 6, written 1800, failed 0.`, and its counts match direct queries in the org. The scheduled run for Tuesday, December 15, which GitHub started at 12:41 AM Eastern the next day, ended the same way. The engine also writes to a second CRM: 250 sample accounts for another made-up seller are proven in a HubSpot developer test account from a laptop. Each scored account has a line that says why to reach out now, or that there is no trigger yet. The HubSpot Run button on GitHub is built and tested but has not been used yet. See [The same engine, writing to HubSpot](#the-same-engine-writing-to-hubspot). A benchmark compares the engine's order with two plain sorted lists: see [How it compares with a plain sorted list](#how-it-compares-with-a-plain-sorted-list).
 
 ![The team dashboard: 1,794 accounts scored, 90 outside their BDR's territory, accounts by tier as columns, and stacked bars by segment and by region, each split by tier.](docs/dashboard-team.png)
 
@@ -14,9 +14,9 @@ _The team dashboard, for a manager: every scored account by tier, segment and re
 
 ## Architecture at a glance
 
-![Architecture: GitHub Actions starts the Python scoring engine on a schedule or on demand. It reads sample accounts and signals plus weights.yaml, sorts each account into a segment, scores it, lists every reason and upserts the results to Salesforce. The sample has 60 BDRs; two are real Salesforce users who see their own ranked accounts.](docs/architecture.svg)
+![Architecture: GitHub Actions starts the Python scoring engine on a schedule or on demand. It reads sample accounts and signals plus weights.yaml, sorts each account into a segment, scores it, lists every reason and upserts the results to Salesforce. The sample has 60 BDRs; two are real Salesforce users who see their own ranked accounts. From a Run button only, the same engine writes 250 companies for a second made-up seller to a HubSpot test account.](docs/architecture.svg)
 
-GitHub starts the engine, so nothing in a run needs a person, a laptop or a chat window. A Run button starts it on demand, and a schedule starts it on weekdays from 7:00 AM Eastern.
+GitHub starts the engine, so nothing in a run needs a person, a laptop or a chat window. A Run button starts it on demand, and a schedule starts the Salesforce run on weekdays from 7:00 AM Eastern.
 
 ## How it works
 
@@ -51,39 +51,78 @@ To write the scores into a Salesforce Developer org as well:
 The sample demo above is one buyer's rules on one generated list. `score_csv.py` scores any list of accounts (a CRM export, a spreadsheet, a public list saved as CSV) against any buyer's rules, with no code change:
 
 ```
-python score_csv.py --buyer buyers/northwind-demo --csv buyers/northwind-demo/accounts.csv
+python score_csv.py --buyer buyers/northwind-demo --csv buyers/northwind-demo/accounts.csv --as-of 2026-12-17
 ```
 
-It prints the tier counts, the top 10 accounts with every reason, and the accounts that need review, then saves every result in ranking order to `output/northwind-demo-scores.csv`. Northwind Ops is a made-up buyer that sells workflow software to operations teams; its rules and 20 sample accounts are in `buyers/northwind-demo/`.
+It prints the tier counts, the top 10 accounts with every reason and why to reach out now, and the accounts that need review, then saves every result in ranking order to `output/northwind-demo-scores.csv`. Northwind Ops is a made-up buyer that sells workflow software to operations teams; its rules and 20 sample accounts are in `buyers/northwind-demo/`.
 
-- **A new buyer is a new folder.** Copy `buyers/northwind-demo/`, change the rules in its `weights.yaml`, and list the type of every field the rules read under `fields` (`whole_number`, `yes_no` or `text`). If the CSV's headers differ from the field names, say which header holds which field under `columns`.
+`--as-of` is the day ages are counted from. Leave it out and they are counted from today, which is right for a live list. The 20 sample accounts have fixed dates, so they need it: counted from June 10, 2027 or later, their news is too old and none of them reaches Tier A.
+
+- **A new buyer is a new folder.** Copy `buyers/northwind-demo/`, change the rules in its `weights.yaml`, and list the type of every field the rules read under `fields` (`whole_number`, `yes_no`, `text` or `date`). If the CSV's headers differ from the field names, say which header holds which field under `columns`.
+- **Why now, with the date.** A `date` column holds the most recent time something happened, written like 2026-12-05. A rule on it has an age limit in days, and a `why_now` text turns it into a trigger. The result is a line such as "Raised funding, reported 2026-11-20. Also: new operations leader, reported 2026-12-02; last engaged on 2026-12-05." It puts the trigger worth the most points first and says only what happened. An account with nothing recent says "No trigger yet." The triggers, limits and wording all live in the buyer's `weights.yaml`.
 - **Same engine, same meaning.** Segments, every reason, tiers and Needs review work exactly as in the sample demo. There is no territory check here, because an exported list has no BDR roster.
-- **Bad input stops it before anything is written.** A cell that isn't its type ("four" for a number, "maybe" for yes or no), a number below zero, a missing or repeated id, or two columns for the same field ends the run with every problem listed by row, column and value. So does a mistake in the rules file, such as a rule with no points or a gap between two segments. Save the CSV as UTF-8.
+- **Bad input stops it before anything is written.** A cell that isn't its type ("four" for a number, "maybe" for yes or no, "12/05/2026" for a date), a date after the as-of day, a number below zero, a missing or repeated id, or two columns for the same field ends the run with every problem listed by row, column and value. So does a mistake in the rules file, such as a rule with no points or a gap between two segments. Save the CSV as UTF-8.
+- **Capitals don't matter in a list.** "LOGISTICS" in the CSV matches "logistics" in the rules. Names and ids are never changed.
 - **Missing data is shown, not guessed.** An empty cell means unknown, never no. If a field has no column at all, for example because its header is misspelled, the run carries on and names the field and the headers it looked for.
 - **Safe to open in a spreadsheet.** Text that starts with `=`, `+`, `-` or `@` is written with a leading apostrophe, so Excel or Google Sheets won't run it as a formula. Output only goes inside `output/`, and never over the CSV being scored or `output/scores.json`, the sample demo's results.
 
+## The same engine, writing to HubSpot
+
+One command scores a list and writes the results to HubSpot companies. The sample is 250 made-up accounts for Northwind Ops, made by a script that counts every date back from today, so the demo never goes stale: the companies, scores and tiers are the same on any day (A 31, B 83, C 76, D 55, needs review 5).
+
+![The HubSpot companies list sorted by score: 21 Tier A companies, from Wilson-Jones at 100 down to 75, each with its segment and a why-now line such as "Raised funding, reported 2026-08-30. Also: hiring surge, reported 2026-11-23; new operations leader, reported 2026-05-01; last engaged on 2026-11-20."](docs/hubspot-companies.png)
+
+_The 250 sample companies in a HubSpot developer test account, highest score first. Picture taken on December 17, 2026._
+
+1. In HubSpot, make a free developer test account and open it. The program refuses any other kind of account.
+2. There, make a service key (Development > Keys > Service keys) with four scopes: `crm.objects.companies.read`, `crm.objects.companies.write`, `crm.schemas.companies.read` and `crm.schemas.companies.write`.
+3. Put the key in `.env` as `HUBSPOT_SERVICE_KEY` (see `.env.example`).
+4. Create the property group and nine properties: `python setup_hubspot.py`. It creates only what is missing and never changes or deletes one that exists. After this, take `crm.schemas.companies.write` off the key; nothing else uses it.
+5. Check the connection, reading only: `python check_hubspot.py`
+6. Make the accounts: `python buyers/northwind-demo/make_accounts.py`
+7. Write them and read them back: `python write_hubspot.py --buyer buyers/northwind-demo --csv output/northwind-demo-accounts.csv`
+
+| Property | Written |
+|---|---|
+| Company name, Sample ID | once, when the company is first created |
+| Score, Tier, Segment, Top Reasons, Why Now | on every run; emptied when the account needs review, so an old score can't stay behind |
+| Region | on every run; left as it is when the country is unknown |
+| Review Note | on every run; empty unless the account needs review |
+| Last Scored | on every run |
+
+Things worth knowing:
+
+- **Nothing is sent until every record passes.** Text that is too long, a choice HubSpot doesn't have, or two ids that differ only in capitals stops the run first.
+- **"Written" means proven.** Companies go 100 at a time. After each 100 the engine reads them back and compares every field with what it sent. It stops at the first 100 with a failure and prints the counts, for example `Written 160, failed 40, not sent 50.` Running it again is safe, because a company is found by its Sample ID.
+- **One bad company fails alone.** If HubSpot refuses one, the rest of its 100 are still saved. This differs from the Salesforce run, where a request is saved whole or not at all.
+- **A name changed by hand stays.** The engine never renames a company that exists, never deletes one and sets no owner.
+- **Messages repeat nothing HubSpot wrote.** They show the status code, HubSpot's error category, the sample id and the property's name, never the key or the account number.
+- **The test account expires.** HubSpot closes a developer test account after 90 days without API calls, and its docs don't say that a service key's calls count. Renew it by hand under Development > Testing > Test Accounts.
+
 ## Running it on GitHub
 
-Two workflow files in `.github/workflows/` tell GitHub what to run:
+Three workflow files in `.github/workflows/` tell GitHub what to run:
 
 | Workflow | Starts | What it does |
 |---|---|---|
 | `tests` | on every pull request and every push to `main` | installs the libraries from the lock file and runs the tests. It is given no credentials |
 | `score-accounts` | on weekdays from 7:00 AM Eastern, and from the Run button | checks the connection to Salesforce (reads only), then runs `python write_back.py` |
+| `score-hubspot` | from the Run button only | makes the 250 accounts, checks the connection to HubSpot (reads only), then runs `python write_hubspot.py`. The accounts are made up, so a daily run would change nothing but the dates |
 
 To set it up in your own copy:
 
 1. Store the three settings as GitHub Actions secrets. Run each command and paste the value when asked, so the value never appears in the command itself:
    `gh secret set SF_INSTANCE_URL`, `gh secret set SF_CLIENT_ID`, `gh secret set SF_CLIENT_SECRET`
 2. Start a run: on GitHub, open **Actions**, choose **score-accounts** and press **Run workflow**. Or from a terminal: `gh workflow run score-accounts.yml`
-3. To see a failure on purpose, tick **Force a failure**. The run feeds the engine a file with a duplicate id. The engine's own check refuses it, nothing is sent to Salesforce, and the run ends red.
+3. To see a failure on purpose, tick **Force a failure** on `score-accounts`. The run feeds the engine a file with a duplicate id. The engine's own check refuses it, nothing is sent to Salesforce, and the run ends red.
+4. For HubSpot, store its key the same way, `gh secret set HUBSPOT_SERVICE_KEY`, then run **score-hubspot**. Run `python setup_hubspot.py` once from your own computer first.
 
 Things worth knowing:
 
 - **A red run means look.** Nothing retries by itself. A failure before the write changes nothing. The 1,800 accounts go as two requests, and each one is saved whole or not at all: if Salesforce refuses the first, nothing changes; if it refuses the second, the first 1,000 stay saved and the engine says how many accounts were written and how many were not. If a write is sent and Salesforce never answers, the engine says so. In every case running it again is safe.
 - **The schedule can start late**, because GitHub queues scheduled runs. The first two scheduled runs started about eight and nine hours after 7:00 AM. The Run button is the way to catch up.
-- **Only two steps get the credentials**: the connection check and the write. The step that installs libraries does not.
-- **Run logs are written to be safe to read in public.** The engine never prints the org's address, and a message built from a Salesforce reply shows only Salesforce's error code, the account's Sample Id and the field. Salesforce's own wording is never repeated, because it can hold a person's name.
+- **Only two steps in each workflow get its credentials**: the connection check and the write. The step that installs libraries does not, and neither workflow is given the other's.
+- **Run logs are written to be safe to read in public.** The engine never prints the Salesforce org's address, and a message built from a Salesforce reply shows only Salesforce's error code, the account's Sample Id and the field. Salesforce's own wording is never repeated, because it can hold a person's name.
 - **To switch the schedule off:** `gh workflow disable score-accounts.yml`. To switch it back on: `gh workflow enable score-accounts.yml`.
 
 All data in this repo is generated sample data. Names come from a fake-data library, so any match with a real company or person is a coincidence.

@@ -1,0 +1,63 @@
+# A second made-up seller for the tests. It sells security training, so its
+# triggers, age limits, columns, segments and tiers are nothing like
+# Northwind's. It proves a new seller needs a new folder and no new code.
+version: 1
+id_field: ref
+name_field: organisation
+
+fields:
+  ref: text
+  organisation: text
+  staff: whole_number
+  country: text
+  sector: text
+  incident: date
+  new_cio: date
+  tender: date
+
+columns:
+  Incident reported: incident
+  CIO start date: new_cio
+  Tender opened: tender
+
+segment_field: staff
+segments:
+  - {name: Small, min: 10, max: 99}
+  - {name: Large, min: 100, max: null}
+
+region_field: country
+countries_by_region:
+  Europe: [Ireland, Spain]
+
+rules:
+  - field: sector
+    check: in_list
+    value: [education, healthcare]
+    points: 30
+    reason: Sector that must train its staff
+  - field: incident
+    check: at_most
+    value: 90
+    points: 30
+    reason: Security incident in the last 90 days
+    why_now: Security incident, reported {date}
+  - field: new_cio
+    check: at_most
+    value: 120
+    points: 20
+    reason: New CIO in the last 120 days
+    why_now: CIO hired on {date}
+  - field: tender
+    check: at_most
+    value: 45
+    points: 20
+    reason: Open tender
+    why_now: Tender opened on {date}
+
+tiers:
+  - {name: Hot, min_score: 60}
+  - {name: Warm, min_score: 30}
+  - {name: Cold, min_score: 0}
+
+max_reasons: 4
+no_match_reason: Nothing matched
