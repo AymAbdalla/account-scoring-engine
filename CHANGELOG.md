@@ -10,14 +10,15 @@ Only list an item here once it's built and checked.
 
 ## [Unreleased]
 
-Work towards v0.1.0. Everything listed here is built, tested and checked. The items for the Needs review flag and every reason were proven in the org by a real run on November 18, which ended `Scored 1794, needs review 6, written 1800, failed 0.` The dashboard pictures were retaken after that run. Still to come before v0.1.0 is released: the demo video. The weekday schedule has now run by itself on GitHub twice, on November 16 and 17, writing all 1,800 accounts each time with none failed; GitHub started both runs hours after 7:00 AM.
+Nothing yet.
+
+## [0.1.0] - 2026-12-16
+
+The first release. Everything listed here is built, tested and checked. The items for the Needs review flag and every reason were proven in the org by a real run on November 18, which ended `Scored 1794, needs review 6, written 1800, failed 0.` The dashboard pictures were retaken after that run. The weekday schedule ran by itself on GitHub on November 16 and 17, writing all 1,800 accounts each time with none failed; GitHub started both runs hours after 7:00 AM.
+
+No demo video for this release. It comes with a later release that shows real companies and why each account is worth a BDR's time.
 
 ### Added
-
-Any buyer, any CSV
-- `score_csv.py` scores any CSV of accounts against any buyer's rules in one command: tier counts, the top 10 with every reason, the accounts that need review, and a ranked CSV in `output/`. It uses the same engine as the sample data.
-- A buyer folder holds that buyer's `weights.yaml`, with the type of each field and an optional map from CSV headers to fields. A made-up demo buyer, Northwind Ops, comes with 20 sample accounts.
-- A bad cell, a missing or repeated id, or a rules field with no type stops the command before anything is written, and every problem is listed by row, column and value. Cells that a spreadsheet could run as a formula are written with a leading apostrophe.
 
 Needs review
 - An account that fits no segment, because it has fewer than 50 employees or no employee count, is no longer an error that stops the run. It is not scored; it is written to Salesforce with Territory Status "Needs review", a note that says why, and its Score, Tier, Segment and Top Reasons empty (cleared, if it was scored before). The run carries on with every other account, and its last line reads, for example, `Scored 1794, needs review 6, written 1800, failed 0.` A broken file, such as a duplicate id, still stops the run before anything is sent.
@@ -60,10 +61,15 @@ GitHub Actions
 - Tests on every pull request and push to `main` (`tests` workflow), with no credentials.
 - Both workflows name their actions by exact commit id, give the job read-only access to the code, and install libraries from a lock file with checksums enforced.
 
+Benchmark
+- `python benchmark.py` orders each of the 60 sample books three ways (engine score, biggest first, most recently engaged first) and counts what each puts in the first 10, the accounts a BDR works first. On the sample, the engine puts 386 of the 387 Tier A and B accounts first, biggest first 128 and most recently engaged first 226; most recently engaged first puts fewer accounts with no timing signal first (90, against the engine's 142). It reads only the sample files and prints; it needs no credentials and writes nothing.
+- A README section, "How it compares with a plain sorted list", with the table and what it does not prove: the sample has no meetings, and the engine is counted with its own rules.
+
 Tests
-- 448 automated tests. The Salesforce tests run against a stand-in that answers the way the real org does, and a safety net makes any test fail at once if it tries to reach the real network.
+- 457 automated tests. The Salesforce tests run against a stand-in that answers the way the real org does, and a safety net makes any test fail at once if it tries to reach the real network.
 - Tests that read the workflow files and fail if a safety rule is loosened: an action named by a tag, wider permissions, a risky trigger, an install without checksums, or a credential anywhere except the two agreed steps, however it is written.
 - Tests that read the dashboard files and fail if a promise is broken: My Accounts no longer loads as the viewer or shows other people's accounts, a report counts accounts that were never scored, a file names a person, the viewer permission set grants more than reading, a number or chart tile draws a report it cannot show, or the BDR tile cuts off part of the team.
+- Tests that read the README's benchmark table and prose and the changelog's benchmark line, and fail if any number differs from what `benchmark.py` counts on the sample.
 
 ### Changed
 
@@ -97,3 +103,4 @@ Tests
 - A second normal run left exactly 300 accounts, with no duplicates.
 - The three run logs hold no org address, Salesforce id, user name or token.
 - At 1,800 accounts, on `main`: a run started with the Run button ended green with `Scored 1800, written 1800, failed 0`. A run with "Force a failure" ticked, started a minute later, ended red with "nothing was sent", naming the duplicated id. Afterwards all 1,800 accounts in the org still carried the one Last Scored time from the green run. The two run logs hold no org address, Salesforce id or email address.
+- The scheduled run for Tuesday, December 15, which GitHub started at 12:41 AM Eastern on December 16, ended green with `Scored 1794, needs review 6, written 1800, failed 0.`

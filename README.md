@@ -2,11 +2,11 @@
 
 **Scores every account on rules you can read, then writes the score, tier and every reason behind the score into Salesforce on a schedule, so each BDR knows where to look first.**
 
-▶ Demo video: _link added at release_ · Latest release: _v0.1.0 (in progress)_ · [Changelog](CHANGELOG.md) · [Spec](SPEC.md) · [All rights reserved](LICENSE)
+▶ Demo video: _comes with a later release that shows real companies_ · Latest release: [v0.1.0](https://github.com/AymAbdalla/account-scoring-engine/releases/tag/v0.1.0) · [Changelog](CHANGELOG.md) · [Spec](SPEC.md) · [All rights reserved](LICENSE)
 
 **Built with:** Python, PyYAML and pytest; the Salesforce REST API with SOQL; Salesforce metadata (fields, permission sets, reports, dashboards and an app) deployed from source with the Salesforce CLI; GitHub Actions for tests, on-demand runs and the weekday schedule.
 
-**Status:** the scoring engine, the territory check and the Salesforce write-back are built and tested, and the write-back is proven in a Salesforce Developer org with 1,800 sample accounts, including a write that Salesforce refused halfway. The Run button on GitHub is proven with real runs at 300 and at 1,800 accounts, each including a forced failure. The weekday schedule has run by itself on GitHub, on November 16 and 17, each time writing all 1,800 accounts with none failed. GitHub started both runs hours after 7:00 AM. The two Salesforce dashboards are built and seen working in the Developer org, one of them as two real BDR users. Two newer changes are proven in the org by a real run on November 18: every account lists every reason behind its score, and an account that fits no segment is flagged for review instead of stopping the run. That run ended `Scored 1794, needs review 6, written 1800, failed 0.`, and its counts match direct queries in the org. The demo video is still to come before v0.1.0 is released.
+**Status:** the scoring engine, the territory check and the Salesforce write-back are built and tested, and the write-back is proven in a Salesforce Developer org with 1,800 sample accounts, including a write that Salesforce refused halfway. The Run button on GitHub is proven with real runs at 300 and at 1,800 accounts, each including a forced failure. The weekday schedule has run by itself on GitHub, on November 16 and 17, each time writing all 1,800 accounts with none failed. GitHub started both runs hours after 7:00 AM. The two Salesforce dashboards are built and seen working in the Developer org, one of them as two real BDR users. Two newer changes are proven in the org by a real run on November 18: every account lists every reason behind its score, and an account that fits no segment is flagged for review instead of stopping the run. That run ended `Scored 1794, needs review 6, written 1800, failed 0.`, and its counts match direct queries in the org. The scheduled run for Tuesday, December 15, which GitHub started at 12:41 AM Eastern the next day, ended the same way. A benchmark compares the engine's order with two plain sorted lists: see [How it compares with a plain sorted list](#how-it-compares-with-a-plain-sorted-list).
 
 ![The team dashboard: 1,794 accounts scored, 90 outside their BDR's territory, accounts by tier as columns, and stacked bars by segment and by region, each split by tier.](docs/dashboard-team.png)
 
@@ -14,7 +14,7 @@ _The team dashboard, for a manager: every scored account by tier, segment and re
 
 ## Architecture at a glance
 
-![Architecture: GitHub Actions starts the Python scoring engine on a schedule or on demand. It reads sample accounts and signals plus weights.yaml, sorts each account into a segment, scores it, lists every reason and upserts the results to Salesforce, where 60 BDRs see ranked lists.](docs/architecture.svg)
+![Architecture: GitHub Actions starts the Python scoring engine on a schedule or on demand. It reads sample accounts and signals plus weights.yaml, sorts each account into a segment, scores it, lists every reason and upserts the results to Salesforce. The sample has 60 BDRs; two are real Salesforce users who see their own ranked accounts.](docs/architecture.svg)
 
 GitHub starts the engine, so nothing in a run needs a person, a laptop or a chat window. A Run button starts it on demand, and a schedule starts it on weekdays from 7:00 AM Eastern.
 
@@ -45,21 +45,6 @@ To write the scores into a Salesforce Developer org as well:
 9. Write and read back: `python write_back.py` (creates the 1,800 accounts the first time, then updates the same 1,800 on every later run)
 10. Give each person who should see the dashboards the `Scoring_Viewer` permission set. It lets them read the ten scoring fields and open the Account Scoring app, and nothing else.
 11. In Salesforce, open the App Launcher and pick **Account Scoring**. Home shows My Accounts; the team dashboard is under Dashboards. Press **Refresh** after a run: a dashboard shows the numbers from its last refresh.
-
-## Score any CSV for any buyer
-
-The sample demo above is one buyer's rules on one generated list. `score_csv.py` scores any list of accounts (a CRM export, a spreadsheet, a public list saved as CSV) against any buyer's rules, with no code change:
-
-```
-python score_csv.py --buyer buyers/northwind-demo --csv buyers/northwind-demo/accounts.csv
-```
-
-It prints the tier counts, the top 10 accounts with every reason, and the accounts that need review, then saves every result in ranking order to `output/northwind-demo-scores.csv`. Northwind Ops is a made-up buyer that sells workflow software to operations teams; its rules and 20 sample accounts are in `buyers/northwind-demo/`.
-
-- **A new buyer is a new folder.** Copy `buyers/northwind-demo/`, change the rules in its `weights.yaml`, and list the type of every field the rules read under `fields` (`whole_number`, `yes_no` or `text`). If the CSV's headers differ from the field names, say which header holds which field under `columns`.
-- **Same engine, same meaning.** Segments, every reason, tiers and Needs review work exactly as in the sample demo. There is no territory check here, because an exported list has no BDR roster.
-- **Bad input stops it before anything is written.** A cell that isn't its type ("four" for a number, "maybe" for yes or no), a missing or repeated id, or a rules field with no type ends the run with every problem listed by row, column and value. An empty cell means unknown, never no.
-- **Safe to open in a spreadsheet.** A cell that starts with `=`, `+`, `-` or `@` is written with a leading apostrophe, so Excel or Google Sheets won't run it as a formula. Output only goes inside `output/`.
 
 ## Running it on GitHub
 
@@ -149,6 +134,22 @@ An account with fewer than 50 employees, or no employee count, fits no segment. 
 Fit rules (countries and industry) add up to 50 points at most, so **an account can't reach Tier A on fit alone**. It needs at least two of the three timing signals: a hiring surge, a new HR leader or recent engagement. Full fit plus one timing signal tops out at 70, which is Tier B.
 
 Missing data scores zero but is reported as unknown, never as a negative signal.
+
+## How it compares with a plain sorted list
+
+Without the engine, a BDR works their book in some plain order. `python benchmark.py` takes each of the 60 sample books of 30 accounts, orders it three ways and counts what lands in the first 10, the accounts a BDR works first (600 places in all). A timing signal is a hiring surge, a new HR leader or engagement in the last 14 days.
+
+| Order | Tier A or B in the first 10 (of 387) | Tier A in the first 10 (of 87) | First 10 with no timing signal |
+|---|---|---|---|
+| Engine score | 386 | 87 | 142 |
+| Biggest first | 128 | 29 | 254 |
+| Most recently engaged first | 226 | 65 | 90 |
+
+- **Sorting by size buries most of the best accounts.** Size decides who works an account, not how good it is, so biggest first puts only 128 of the 387 Tier A and B accounts in front of a BDR.
+- **Most recently engaged first is the fair comparison, and it wins one column.** It puts more "now" accounts first (90 with no timing signal, against the engine's 142) because it ignores fit. The engine ranks a good fit with no timing signal (50 points) above an account whose only reason is a timing signal (15 or 20 points). That is a choice in `weights.yaml`, and this column shows what it costs.
+- **What this does not prove.** The sample has no wins, losses or meetings, so the table shows how differently the lists order a BDR's work under these rules, not that the engine books more meetings. The engine is also counted with its own tiers and signals, which is why its first two columns are close to perfect: part of the gap is built in.
+
+The script also prints how many accounts outside their BDR's territory land in the first 10. That is a fact, not a win: the engine flags those accounts but doesn't move them down.
 
 ## What the territory check means
 

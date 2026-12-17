@@ -13,6 +13,7 @@ Rank a BDR team's accounts on transparent rules and put the result where reps al
 - Runs on Python 3.13, named in `.python-version`.
 - Two dashboards: one shared dashboard that shows each BDR only the accounts they own, and one for a manager showing the whole team by segment, BDR, region and tier. The BDR dashboard is the Home page of an Account Scoring app.
 - Two of the 60 BDRs are real Salesforce users, so the BDR dashboard can be shown working. How they come to own their accounts is under Account ownership.
+- A benchmark, `python benchmark.py`, that orders each BDR's book by engine score, biggest first and most recently engaged first, and counts what each puts in the first 10. It shows how differently the lists order a BDR's work under these rules, not meetings booked. A short README section shows the table and says what it does not prove.
 
 ## Not in v0.1 (see the README roadmap)
 
@@ -20,13 +21,15 @@ Email, Google Sheets, Slack, a web app, a stored run log, eligibility checks, AI
 
 Also not in v0.1, by the decisions of 2026-11-15: hiding accounts between BDRs (private account sharing), more than two real BDR logins, writing with Salesforce's Bulk API 2.0, and reading accounts out of Salesforce to score them (both on the roadmap). In v0.1 the engine scores the sample accounts from its own file. Ranking unassigned accounts and assigning them to a BDR is on the README roadmap, not in v0.1.
 
+Also not in v0.1, by the decision of 2026-12-16: the demo video. It comes with a later release that shows real companies. It will still say why the sample is 1,800 accounts, what the demo environment limits (storage and logins), and how the design scales beyond it.
+
 ## Sample size and the limits of the demo org
 
 The sample is 1,800 accounts by the owner's decision. It could not be much larger in the demo: the free Developer org stores about 2,500 account records (5 MB of data storage, about 2 KB an account). That is a limit of the demo environment. The engine's own limit is different: one all-or-nothing request holds at most 1,000 records, so 1,800 accounts go as two requests (write-back rule 4). Above about 2,000 records Salesforce recommends its Bulk API 2.0, which saves each record by itself and reports the failures; that is on the roadmap, not in v0.1.
 
 The org has 8 spare user licences, and two BDRs are real logins. The other 58 are names on accounts. In a real org every BDR would be a user, and the BDR dashboard would not change.
 
-The demo says why the sample is small, what the demo environment limits, and how the design scales beyond it.
+The README section "Why 1,800 accounts, and how it scales" says why the sample is small, what the demo environment limits, and how the design scales beyond it. The demo video, which comes with a later release, will say it too.
 
 ## Input: one account
 
@@ -187,7 +190,7 @@ Salesforce credentials live in GitHub Actions secrets and a local `.env` file th
 - [x] A forced failure (the Run button's "Force a failure" box, which feeds the engine a file with a duplicate id) turns the GitHub run red and leaves the existing scores unchanged.
 - [x] The manager dashboard shows accounts by segment, BDR, region and tier, with the last scored time.
 - [x] The BDR dashboard, opened as each of the two real BDR users, shows tier counts that add up to that user's 30 accounts, lists no account of another BDR, and differs between the two users. This check depends on open items 5 and 6.
-- [ ] Demo video recorded and linked in the README and the changelog. It says why the sample is 1,800 accounts, what the demo environment limits (storage and logins), and how the design scales beyond it.
+- [x] `python benchmark.py` prints, for the 60 sample books, what the engine, biggest first and most recently engaged first each put in the first 10, and the README table matches it; a test fails if any number differs.
 
 ## Decisions and sources
 
@@ -222,6 +225,13 @@ The rows below were decided by the owner in chat on 2026-11-15. Everything else 
 | Every matched reason shows, not only the top three | chat, 2026-11-18: "why is the 4th reason hidden? can we fix that", then "yes, go with your recs", approving `docs/plans/needs-review-and-all-reasons.md` |
 | An account that fits no segment is skipped and flagged for human review in Salesforce instead of stopping the run | chat, 2026-11-18: "it should just be skipped and ignored and identified and flaggged for human review", then "1, go" (flag in Salesforce) |
 | Six sample accounts get fewer than 50 employees so the demo shows the flag | chat, 2026-11-18: "yes, go with your recs" |
+| The benchmark measures how the lists differ in order under the rules, not meetings booked | chat, 2026-12-16: "1" |
+| It compares the engine with biggest first and most recently engaged first | chat, 2026-12-16: "biggest first and most recently engaged" |
+| It is a script plus a short README section | chat, 2026-12-16: "script plus a short README section" |
+| The benchmark ships in v0.1.0 | chat, 2026-12-16: "yes, in v0.1.0" |
+| v0.1.0 ships without the demo video, which comes with a later release that shows real companies | chat, 2026-12-16: "ship without the video" |
+| The architecture diagram labels the 60 BDRs as sample data, two of them real users | chat, 2026-12-16: "yes, set it and fix the diagram too" |
+| That diagram fix ships folded into the v0.1.0 release branch, and pull request 18 is closed unmerged | chat, 2026-12-16: "fold the diagram fix into the release branch" |
 
 ## Open items
 
