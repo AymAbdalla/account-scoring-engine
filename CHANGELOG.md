@@ -18,6 +18,18 @@ Any buyer, any CSV
 - A bad cell, a number below zero, a missing or repeated id, two columns for the same field, or a mistake in the rules file stops the command before anything is written, and every problem is listed by row, column and value. A field with no column is named on screen and the run carries on.
 - Text that a spreadsheet could run as a formula is written with a leading apostrophe, control characters are not printed to the terminal, and results never overwrite the CSV being scored or `output/scores.json`.
 
+Why now
+- A CSV column can be a date. A rule on it has an age limit in days, and a `why_now` text in the rules file turns it into a trigger. Every scored account then gets a line that says what happened and when, for example "Raised funding, reported 2026-11-20.", or "No trigger yet."
+- `score_csv.py` prints that line for the top 10 and saves it in a `why_now` column. `--as-of` names the day ages are counted from; the default is today.
+- Northwind Ops has rules version 2: its four signals are dates instead of yes/no and a number of days. The 20 accounts keep the same scores, tiers and reasons.
+- Capitals no longer matter when a cell is compared with a list in the rules, so "LOGISTICS" matches "logistics".
+
+HubSpot
+- `write_hubspot.py` scores a list and writes it to HubSpot companies: score, tier, segment, region, every reason, the why-now line, a review note and the time. It checks every record first, writes 100 at a time, reads each 100 back and compares every field, and stops at the first failure with true counts.
+- `setup_hubspot.py` creates the property group and nine properties, and `check_hubspot.py` checks them without changing anything. All three refuse any account that is not a HubSpot developer test account.
+- `buyers/northwind-demo/make_accounts.py` makes 250 sample accounts with dates counted back from today, so the demo gives the same scores on any day.
+- A `score-hubspot` workflow runs it from a Run button on GitHub, with no schedule.
+
 ## [0.1.0] - 2026-12-16
 
 The first release. Everything listed here is built, tested and checked. The items for the Needs review flag and every reason were proven in the org by a real run on November 18, which ended `Scored 1794, needs review 6, written 1800, failed 0.` The dashboard pictures were retaken after that run. The weekday schedule ran by itself on GitHub on November 16 and 17, writing all 1,800 accounts each time with none failed; GitHub started both runs hours after 7:00 AM.

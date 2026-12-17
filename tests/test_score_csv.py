@@ -790,3 +790,19 @@ def test_a_bad_as_of_date_is_named_and_nothing_is_written(capsys, out, value, pr
     assert run_command(DEMO / "accounts.csv", out, buyer=DEMO, as_of=value) == 1
     assert '--as-of "{}" {}.'.format(value, problem) in capsys.readouterr().out
     assert not out.exists()
+
+
+# What the README says about the sample accounts.
+
+README = (PROJECT / "README.md").read_text(encoding="utf-8")
+
+
+def test_the_readme_shows_a_real_why_now_line():
+    lines = {result["id"]: result["why_now"] for result in results_of(DEMO)}
+    assert '"{}"'.format(lines["NW-001"]) in README
+
+
+def test_the_readme_names_the_day_the_sample_accounts_run_out_of_tier_a():
+    assert "from June 10, 2027 or later" in README
+    assert "A" in {result["tier"] for result in results_of(DEMO, as_of=date(2027, 6, 9))}
+    assert "A" not in {result["tier"] for result in results_of(DEMO, as_of=date(2027, 6, 10))}

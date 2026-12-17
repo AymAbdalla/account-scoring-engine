@@ -88,6 +88,12 @@ def test_every_tier_trigger_and_special_case_appears(tmp_path):
     assert any(result["region"] is None and result["score"] is not None for result in results)
 
 
+def test_the_readme_gives_the_counts_of_a_real_run(tmp_path):
+    tiers = [result["tier"] for result in scores_for(tmp_path, DAY, DAY)]
+    counts = "A {}, B {}, C {}, D {}, needs review {}".format(*(tiers.count(tier) for tier in ["A", "B", "C", "D", None]))
+    assert counts in (DEMO.parent.parent / "README.md").read_text(encoding="utf-8")
+
+
 def test_no_date_is_within_two_days_of_its_age_limit(tmp_path):
     checked = 0
     for row in rows_for(tmp_path, DAY):

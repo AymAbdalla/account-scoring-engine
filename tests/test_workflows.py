@@ -97,12 +97,15 @@ def mentions_secrets(value):
     return bool(MENTIONS_SECRETS.search(repr(value)))
 
 
-def find_credential_problems(workflow, salesforce_commands=()):
+def find_credential_problems(workflow, salesforce_commands=(), agreed=AGREED_SECRETS):
     """Every place a credential is handed out that was not agreed. Empty means none.
 
     Agreed: a step that runs one of `salesforce_commands` is given exactly the
     three Salesforce secrets, each under its own name and written one way.
     Everything else in the workflow must not mention secrets at all.
+
+    For the HubSpot workflow, the same two arguments name its own commands and
+    its one key.
     """
     problems = []
     for step in steps_of(workflow):
@@ -112,7 +115,7 @@ def find_credential_problems(workflow, salesforce_commands=()):
             problems.append("a step mentions secrets outside its env")
         with_secrets = {name: value for name, value in env.items() if mentions_secrets({name: value})}
         if step.get("run", "").strip() in salesforce_commands:
-            if with_secrets != AGREED_SECRETS:
+            if with_secrets != agreed:
                 problems.append("a Salesforce step must be given exactly the three agreed secrets")
         elif with_secrets:
             problems.append("a step that does not talk to Salesforce is given a secret")
@@ -383,3 +386,82 @@ def test_tick_box_only_chooses_between_two_fixed_files_and_never_enters_a_comman
     project = WORKFLOW_FOLDER.parent.parent
     assert (project / "tests/fixtures/forced_failure_accounts.json").is_file()
     assert (project / "data/accounts.json").is_file()
+
+
+# --- The HubSpot run: score-hubspot.yml --------------------------------------
+# Expected values come from docs/plans/hubspot.md, slice hs-5: a Run button and
+# no schedule, and the key for the two steps that talk to HubSpot only.
+
+MAKE_COMMAND = "python buyers/northwind-demo/make_accounts.py"
+HUBSPOT_CHECK_COMMAND = "python check_hubspot.py"
+HUBSPOT_WRITE_COMMAND = "python write_hubspot.py --buyer buyers/northwind-demo --csv output/northwind-demo-accounts.csv"
+HUBSPOT_COMMANDS = (HUBSPOT_CHECK_COMMAND, HUBSPOT_WRITE_COMMAND)
+HUBSPOT_SECRET = {"HUBSPOT_SERVICE_KEY": "${{ secrets.HUBSPOT_SERVICE_KEY }}"}
+
+
+def hubspot_workflow():
+    return read_workflow("score-hubspot.yml")
+
+
+def hubspot_step(workflow, command):
+    return [step for step in steps_of(workflow) if step.get("run", "").strip() == command][0]
+
+
+def test_hubspot_workflow_starts_only_from_the_run_button_and_asks_for_nothing():
+    assert triggers_of(hubspot_workflow()) == {"workflow_dispatch": None}
+
+
+def test_hubspot_workflow_runs_one_at_a_time_and_never_cancels_a_run_in_progress():
+    assert hubspot_workflow()["concurrency"] == {"group": "score-hubspot", "cancel-in-progress": False}
+
+
+def test_hubspot_workflow_makes_the_accounts_checks_the_connection_and_then_writes():
+    commands = [step["run"].strip() for step in steps_of(hubspot_workflow()) if "run" in step]
+    assert commands == [INSTALL_COMMAND, MAKE_COMMAND, HUBSPOT_CHECK_COMMAND, HUBSPOT_WRITE_COMMAND]
+
+
+def test_hubspot_workflow_puts_nothing_from_github_inside_a_command():
+    text = (WORKFLOW_FOLDER / "score-hubspot.yml").read_text()
+    assert "inputs." not in text and "github.event" not in text
+    assert all("${{" not in step.get("run", "") for step in steps_of(hubspot_workflow()))
+
+
+def test_the_hubspot_key_is_handed_only_to_the_two_hubspot_steps():
+    workflow = hubspot_workflow()
+    assert find_credential_problems(workflow, HUBSPOT_COMMANDS, HUBSPOT_SECRET) == []
+    for command in HUBSPOT_COMMANDS:
+        assert hubspot_step(workflow, command)["env"] == HUBSPOT_SECRET
+
+
+HUBSPOT_WRONG_PLACES = {
+    **WRONG_PLACES,
+    "the step that makes the accounts": lambda w, secret: hubspot_step(w, MAKE_COMMAND).update(env={"EXPOSED": secret}),
+    "the write step's command": lambda w, secret: hubspot_step(w, HUBSPOT_WRITE_COMMAND).update(
+        run=HUBSPOT_WRITE_COMMAND + " " + secret),
+}
+
+
+@pytest.mark.parametrize("secret", [way.replace("SF_CLIENT_SECRET", "HUBSPOT_SERVICE_KEY") for way in WAYS_TO_NAME_A_SECRET])
+@pytest.mark.parametrize("place", sorted(HUBSPOT_WRONG_PLACES))
+def test_the_hubspot_key_in_the_wrong_place_is_a_problem_however_it_is_written(place, secret):
+    workflow = hubspot_workflow()
+    assert find_credential_problems(workflow, HUBSPOT_COMMANDS, HUBSPOT_SECRET) == []  # clean before the change
+    HUBSPOT_WRONG_PLACES[place](workflow, secret)
+    assert find_credential_problems(workflow, HUBSPOT_COMMANDS, HUBSPOT_SECRET) != []
+
+
+@pytest.mark.parametrize("env", [
+    {}, {"HUBSPOT_SERVICE_KEY": "${{ secrets['HUBSPOT_SERVICE_KEY'] }}"}, {"HUBSPOT_SERVICE_KEY": "${{ secrets.SF_CLIENT_SECRET }}"},
+    {**HUBSPOT_SECRET, "OTHER": "${{ secrets.SF_CLIENT_SECRET }}"}, {"HUBSPOT_SERVICE_KEY": "x ${{ secrets.HUBSPOT_SERVICE_KEY }}"},
+])
+@pytest.mark.parametrize("command", HUBSPOT_COMMANDS)
+def test_a_hubspot_step_must_be_given_exactly_the_one_key_in_the_one_agreed_form(command, env):
+    workflow = hubspot_workflow()
+    hubspot_step(workflow, command)["env"] = env
+    assert find_credential_problems(workflow, HUBSPOT_COMMANDS, HUBSPOT_SECRET) != []
+
+
+def test_the_salesforce_steps_may_not_be_given_the_hubspot_key():
+    workflow = score_workflow()
+    hubspot_step(workflow, CHECK_COMMAND)["env"].update(HUBSPOT_SECRET)
+    assert find_credential_problems(workflow, SALESFORCE_COMMANDS) != []

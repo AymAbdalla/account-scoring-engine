@@ -256,6 +256,8 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 - 2026-12-17 (hs-4): Only reading back decides the counts. A write that got no answer but was saved counts as written, and one that HubSpot accepted but changed counts as failed. Because Last Scored is different on every run, old values can't pass for new ones.
 - 2026-12-17 (hs-4): "Wait and read it again, at most 3 times" uses waits of 1, 2 and 4 seconds, and asks again only for the companies that are missing or different.
 - 2026-12-17 (hs-4): A lookup answer that neither returns a sample id nor lists it as missing stops the run before any write. Guessing "new" would send a name, which could overwrite one a person has changed.
+- 2026-12-17 (hs-5): The credential test takes two more arguments, the steps that may have a key and the key they get, so the HubSpot workflow is held to the same test as the Salesforce one. No existing workflow test changed.
+- 2026-12-17 (hs-5): The HubSpot section in SPEC.md is marked "added after v0.1" and has its own "Done when" list, because the rest of that file describes v0.1.
 
 ### Deviations
 
@@ -264,6 +266,7 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 - 2026-12-17 (hs-2): "Each with its first letter made small" skips a first word that is all capitals, so "CIO hired on" does not become "cIO hired on".
 - 2026-12-17 (hs-2): The last line the command prints also says which day ages were counted from, because the scores now depend on it.
 - 2026-12-17 (hs-2): Existing tests that changed, all in `tests/test_score_csv.py`. (1) The tests that score yes/no columns now use `tests/fixtures/yes-no-seller`, a frozen copy of Northwind's version 1 rules and accounts, because version 2 has no yes/no columns. Their expected scores and messages are the same, and the default results name follows the folder name. (2) Every call to `read_accounts` and `score_accounts` passes the as-of date, which is now required so that the two can't count from different days. (3) The demo command test passes `--as-of 2026-12-17`. (4) The message that lists the field types now ends with "date".
+- 2026-12-17 (hs-5): Three small tests outside this slice's files tie the README to the code: the tier counts of the 250 accounts, the example why-now line, and the day the 20 sample accounts run out of Tier A (June 10, 2027). Without them, check 4 would hold only on the day it was read.
 
 ### Tradeoffs
 
@@ -272,3 +275,4 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 ### Open questions
 
 - 2026-12-17 (hs-1): HubSpot's page on account types says a developer test account is renewed by hand, or by an API call that uses an OAuth token from an app in the same developer account. It does not mention service keys. So a run with this key may not keep the account open past 90 days, which the No schedule decision assumes. To be safe, renew it by hand: Development > Testing > Test Accounts > Actions.
+- 2026-12-17 (hs-5): After the first real run on GitHub, the README's status line and the last box in the spec's HubSpot list need updating. Until then both say it has not happened.
