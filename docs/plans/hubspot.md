@@ -250,6 +250,8 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 - 2026-12-17 (hs-2): A bad `--as-of` is a named problem and exits 1, like a bad cell.
 - 2026-12-17 (hs-3): The 250 accounts are NW-1001 to NW-1250. The 20 hand-checked accounts are NW-001 to NW-020, so if both lists were ever written to one HubSpot account, no two companies would share a record.
 - 2026-12-17 (hs-3): "No date within two days of an age limit" means at least 3 days away from it. The newest date is also 3 days old, so a computer in a time zone that is still on the day before doesn't see a date in the future.
+- 2026-12-17 (hs-2, fix round 1): A `why_now` text that ends in a full stop is a named problem too. The line adds its own, so it would print two. Refused rather than quietly stripped, because the rules file is then always what gets printed.
+- 2026-12-17 (fix round 1, for hs-5): The README needs three changes: `--as-of 2026-12-17` in the command, the reason for it, and `date` in the list of field types.
 
 ### Deviations
 

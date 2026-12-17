@@ -188,8 +188,11 @@ def why_now_problems(rule, reason, fields):
     problems = []
     if not isinstance(text, str):
         problems.append('Rule "{}" has a why_now that is not text.'.format(reason))
-    elif text.count(DATE_SLOT) != 1 or set("{}") & set(text.replace(DATE_SLOT, "")):
-        problems.append('Rule "{}" has why_now "{}"; it needs {} exactly once and no other braces.'.format(reason, text, DATE_SLOT))
+    else:
+        if text.count(DATE_SLOT) != 1 or set("{}") & set(text.replace(DATE_SLOT, "")):
+            problems.append('Rule "{}" has why_now "{}"; it needs {} exactly once and no other braces.'.format(reason, text, DATE_SLOT))
+        if text.rstrip().endswith("."):
+            problems.append('Rule "{}" has why_now "{}"; leave out the full stop at the end, the line adds its own.'.format(reason, text))
     if is_declared(field, fields) and fields[field] != "date":
         problems.append('Rule "{}" has a why_now, so it must read a date field; "{}" is {}.'.format(reason, field, fields[field]))
     if is_number(points) and points <= 0:
