@@ -228,7 +228,7 @@ Agreed on 2026-12-17 in `docs/plans/hubspot.md`, which holds the full design. Sa
 - [x] Two runs in a row leave exactly 250 companies, with no duplicates, and every field matches the scored list (December 17).
 - [x] An account that loses its employee count loses its old score and gets a review note; one that loses its country keeps its region (December 17).
 - [x] A company name changed by hand is still there after a run (December 17).
-- [ ] A real run from the Run button on GitHub is green, and the 250 companies carry its time.
+- [x] A real run from the Run button on GitHub is green, and the 250 companies carry its time (December 17).
 
 ## Decisions and sources
 
