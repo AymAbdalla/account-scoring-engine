@@ -333,6 +333,11 @@ def test_an_unknown_check_is_refused(tmp_path):
     ("max_reasons: 6\n", "max_reasons: all\n", 'max_reasons is "all"; it must be a whole number, 1 or more.'),
     ("no_match_reason: No rules matched\n", "no_match_reason:\n", "no_match_reason must be text."),
     ("    points: 20\n", "    points: -5\n", 'The lowest tier, "D", starts at 0, but an account can score -5. Add a tier that starts there.'),
+    ("  hq_country: text\n", "  hq_country: words\n", 'Field "hq_country" has type "words"; use one of whole_number, yes_no, text.'),
+    ("max_reasons: 6\n", "", 'weights.yaml is missing "max_reasons".'),
+    ("  Countries: countries\n", "  Countries: nations\n", 'Column "Countries" points to field "nations", which has no type under fields.'),
+    ("    max: 199\n", "    max: 20\n", 'Segment "SMB" has a max below its min.'),
+    ("    max: 999\n", "    max: null\n", 'Segments "Sub-Enterprise" and "Enterprise" overlap: 1000 and up fits both.'),
     ("  LATAM:\n    - Brazil\n    - Mexico\n    - Argentina\n", "  LATAM: Brazil\n", 'countries_by_region "LATAM" must be a list of countries.'),
 ])
 def test_a_mistake_in_the_rules_is_named(tmp_path, old, new, expected):
@@ -508,3 +513,62 @@ def test_a_results_file_that_cannot_be_saved_gets_a_plain_message(capsys, out):
     assert run_command(DEMO / "accounts.csv", out) == 1
     assert "The results could not be saved to" in capsys.readouterr().out
     assert out.read_text(encoding="utf-8") == "locked"
+
+
+def test_a_missing_csv_exits_non_zero(tmp_path, capsys, out):
+    assert run_command(tmp_path / "missing.csv", out) == 1
+    assert "Nothing was scored or written: {} was not found.".format(tmp_path / "missing.csv") in capsys.readouterr().out
+    assert not out.exists()
+
+
+# Fix round 2: the recheck of 584bde8.
+
+def test_a_score_below_zero_is_saved_as_a_number(tmp_path, out):
+    # Funding now takes 15 points away, and it is the only rule this account matches.
+    buyer = buyer_with(tmp_path, ("    points: 20\n", "    points: -15\n"), ("    min_score: 0\n", "    min_score: -15\n"))
+    src = write_csv(tmp_path, "X-1,-Dash Co,90,Canada,1,retail,yes,no,no,90\n")
+    assert run_command(src, out, buyer=buyer) == 0
+    with open(out, newline="", encoding="utf-8") as f:
+        row = next(csv.DictReader(f))
+    assert row["score"] == "-15"
+    assert row["tier"] == "D"
+    assert row["name"] == "'-Dash Co"  # text is still neutralised
+
+
+@pytest.fixture
+def stand_in_output(monkeypatch, tmp_path):
+    """An output folder in a temporary place, so no real results file is at risk."""
+    monkeypatch.setattr(score_csv, "PROJECT_FOLDER", tmp_path)
+    monkeypatch.setattr(score_csv, "OUTPUT_FOLDER", tmp_path / "output")
+    (tmp_path / "output").mkdir()
+    return tmp_path / "output"
+
+
+def test_the_csv_being_scored_is_never_overwritten(stand_in_output, capsys):
+    source = stand_in_output / "my-list.csv"
+    source.write_text(HEADER + GOOD_ROW, encoding="utf-8")
+    assert run_command(source, source) == 1
+    printed = capsys.readouterr().out
+    assert "is the CSV being scored" in printed
+    assert "Scored" not in printed
+    assert source.read_text(encoding="utf-8") == HEADER + GOOD_ROW
+
+
+def test_the_csv_being_scored_is_not_overwritten_through_a_link(stand_in_output, capsys):
+    # Two names for one file: comparing the names alone would miss it.
+    source = stand_in_output / "my-list.csv"
+    source.write_text(HEADER + GOOD_ROW, encoding="utf-8")
+    other_name = stand_in_output / "other-name.csv"
+    os.link(source, other_name)
+    assert run_command(source, other_name) == 1
+    assert "is the CSV being scored" in capsys.readouterr().out
+    assert source.read_text(encoding="utf-8") == HEADER + GOOD_ROW
+
+
+def test_the_default_results_name_does_not_overwrite_the_csv_being_scored(stand_in_output, capsys):
+    # With no --out, the results go to output/<buyer>-scores.csv. Here that is the input list.
+    source = stand_in_output / "northwind-demo-scores.csv"
+    source.write_text(HEADER + GOOD_ROW, encoding="utf-8")
+    assert score_csv.main(["--buyer", str(DEMO), "--csv", str(source)]) == 1
+    assert "is the CSV being scored" in capsys.readouterr().out
+    assert source.read_text(encoding="utf-8") == HEADER + GOOD_ROW
