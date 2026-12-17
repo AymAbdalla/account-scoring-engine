@@ -1,13 +1,18 @@
-"""Tests for scoring any CSV against any buyer's rules (docs/plans/any-market.md).
+"""Tests for scoring any CSV against any buyer's rules (docs/plans/any-market.md),
+and for dated triggers and the why-now line (slice hs-2 of docs/plans/hubspot.md).
 
 Expected scores are worked out by hand from buyers/northwind-demo/weights.yaml:
 industry 25, funding 20, countries 15, new ops leader 15, hiring surge 15,
 engaged within 30 days 10; tiers A 75, B 55, C 35, D 0.
+
+Most tests use tests/fixtures/yes-no-seller, which has the same points but reads
+yes/no columns, so they need no dates. Ages are counted from 2026-12-17.
 """
 import csv
 import hashlib
 import os
 import shutil
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -18,6 +23,9 @@ from scoring.csv_input import InputProblem, load_buyer, read_accounts, score_acc
 
 PROJECT = Path(__file__).resolve().parent.parent
 DEMO = PROJECT / "buyers" / "northwind-demo"
+YES_NO = PROJECT / "tests" / "fixtures" / "yes-no-seller"
+SECOND_SELLER = PROJECT / "tests" / "fixtures" / "second-seller"
+AS_OF = date(2026, 12, 17)
 HEADER = "Account ID,Company,Employees,HQ Country,Countries,Industry,Raised funding (last 6 months),New ops leader,Hiring surge,Days since last engaged\n"
 
 
@@ -28,9 +36,9 @@ def write_csv(tmp_path, body, header=HEADER, name="accounts.csv"):
 
 
 def score_text(tmp_path, body, header=HEADER):
-    rules = load_buyer(DEMO)
-    accounts, _ = read_accounts(write_csv(tmp_path, body, header), rules)
-    return score_accounts(accounts, rules)
+    rules = load_buyer(YES_NO)
+    accounts, _ = read_accounts(write_csv(tmp_path, body, header), rules, AS_OF)
+    return score_accounts(accounts, rules, AS_OF)
 
 
 def test_full_match_scores_with_every_reason_highest_first(tmp_path):
@@ -97,7 +105,7 @@ def test_account_that_fits_no_segment_is_flagged_and_the_run_carries_on(tmp_path
 def test_bad_cell_names_row_column_and_value(tmp_path):
     path = write_csv(tmp_path, "X-1,Harbor,1200,United States,four,logistics,yes,yes,no,12\nX-2,Two,90,Canada,1,retail,maybe,no,no,1\n")
     with pytest.raises(InputProblem) as caught:
-        read_accounts(path, load_buyer(DEMO))
+        read_accounts(path, load_buyer(YES_NO), AS_OF)
     problems = caught.value.problems
     assert 'Row 2, column "Countries": "four" is not a whole number.' in problems
     assert 'Row 3, column "Raised funding (last 6 months)": "maybe" is not yes or no.' in problems
@@ -106,7 +114,7 @@ def test_bad_cell_names_row_column_and_value(tmp_path):
 def test_repeated_or_missing_id_is_a_problem(tmp_path):
     path = write_csv(tmp_path, "X-1,A,90,Canada,1,retail,no,no,no,1\nX-1,B,90,Canada,1,retail,no,no,no,1\n,C,90,Canada,1,retail,no,no,no,1\n")
     with pytest.raises(InputProblem) as caught:
-        read_accounts(path, load_buyer(DEMO))
+        read_accounts(path, load_buyer(YES_NO), AS_OF)
     # The CSV's own header is named, because "id" appears nowhere in this file.
     assert 'Row 3, column "Account ID": id "X-1" is already used on row 2.' in caught.value.problems
     assert 'Row 4, column "Account ID": the id is empty.' in caught.value.problems
@@ -115,12 +123,12 @@ def test_repeated_or_missing_id_is_a_problem(tmp_path):
 def test_missing_id_column_is_a_problem(tmp_path):
     path = write_csv(tmp_path, "A,90\n", header="Company,Employees\n")
     with pytest.raises(InputProblem) as caught:
-        read_accounts(path, load_buyer(DEMO))
+        read_accounts(path, load_buyer(YES_NO), AS_OF)
     assert caught.value.problems == ['The CSV has no column for the id field "id" (looked for: Account ID, id).']
 
 
 def test_rules_that_read_an_undeclared_field_are_refused(tmp_path):
-    rules_text = (DEMO / "weights.yaml").read_text().replace("  hiring_surge: yes_no\n", "")
+    rules_text = (YES_NO / "weights.yaml").read_text().replace("  hiring_surge: yes_no\n", "")
     buyer = tmp_path / "broken-buyer"
     buyer.mkdir()
     (buyer / "weights.yaml").write_text(rules_text)
@@ -132,7 +140,7 @@ def test_rules_that_read_an_undeclared_field_are_refused(tmp_path):
 def test_command_scores_the_demo_and_writes_ranked_csv(tmp_path, capsys):
     out = PROJECT / "output" / "test-northwind-demo-scores.csv"
     try:
-        code = score_csv.main(["--buyer", str(DEMO), "--csv", str(DEMO / "accounts.csv"), "--out", str(out)])
+        code = score_csv.main(["--buyer", str(DEMO), "--csv", str(DEMO / "accounts.csv"), "--out", str(out), "--as-of", "2026-12-17"])
         assert code == 0
         with open(out, newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
@@ -155,14 +163,14 @@ def test_command_with_bad_input_exits_non_zero_and_writes_nothing(tmp_path, caps
     bad = write_csv(tmp_path, "X-1,Harbor,1200,United States,four,logistics,yes,yes,no,12\n")
     out = PROJECT / "output" / "test-bad-scores.csv"
     out.unlink(missing_ok=True)
-    code = score_csv.main(["--buyer", str(DEMO), "--csv", str(bad), "--out", str(out)])
+    code = score_csv.main(["--buyer", str(YES_NO), "--csv", str(bad), "--out", str(out)])
     assert code == 1
     assert not out.exists()
     assert 'Row 2, column "Countries": "four" is not a whole number.' in capsys.readouterr().out
 
 
 def test_command_refuses_an_output_path_outside_the_output_folder(tmp_path, capsys):
-    code = score_csv.main(["--buyer", str(DEMO), "--csv", str(DEMO / "accounts.csv"), "--out", str(tmp_path / "x.csv")])
+    code = score_csv.main(["--buyer", str(YES_NO), "--csv", str(YES_NO / "accounts.csv"), "--out", str(tmp_path / "x.csv")])
     assert code == 1
     assert not (tmp_path / "x.csv").exists()
     assert "must be inside the output folder" in capsys.readouterr().out
@@ -172,7 +180,7 @@ def test_formula_like_cells_are_neutralised_in_the_output(tmp_path):
     src = write_csv(tmp_path, 'X-1,"=HYPERLINK(""http://x"")",90,Canada,1,retail,no,no,no,1\n')
     out = PROJECT / "output" / "test-formula-scores.csv"
     try:
-        assert score_csv.main(["--buyer", str(DEMO), "--csv", str(src), "--out", str(out)]) == 0
+        assert score_csv.main(["--buyer", str(YES_NO), "--csv", str(src), "--out", str(out)]) == 0
         with open(out, newline="", encoding="utf-8") as f:
             row = next(csv.DictReader(f))
         assert row["name"] == "'=HYPERLINK(\"http://x\")"
@@ -183,7 +191,7 @@ def test_formula_like_cells_are_neutralised_in_the_output(tmp_path):
 def test_a_check_on_the_wrong_kind_of_field_is_refused(tmp_path):
     # "at least 2" can't be run on text, and "is true" can't be run on a number.
     rules_text = (
-        (DEMO / "weights.yaml").read_text()
+        (YES_NO / "weights.yaml").read_text()
         .replace("  countries: whole_number\n", "  countries: text\n")
         .replace("  hiring_surge: yes_no\n", "  hiring_surge: whole_number\n")
     )
@@ -212,9 +220,9 @@ def out():
     path.unlink(missing_ok=True)
 
 
-def buyer_with(tmp_path, *changes):
-    """A copy of the demo buyer with some lines of its rules file replaced."""
-    text = (DEMO / "weights.yaml").read_text(encoding="utf-8")
+def buyer_with(tmp_path, *changes, seller=YES_NO):
+    """A copy of a seller with some lines of its rules file replaced."""
+    text = (seller / "weights.yaml").read_text(encoding="utf-8")
     for old, new in changes:
         assert text.count(old) == 1, old  # a change that matches nothing would test nothing
         text = text.replace(old, new)
@@ -224,8 +232,9 @@ def buyer_with(tmp_path, *changes):
     return buyer
 
 
-def run_command(csv_path, out, buyer=DEMO):
-    return score_csv.main(["--buyer", str(buyer), "--csv", str(csv_path), "--out", str(out)])
+def run_command(csv_path, out, buyer=YES_NO, as_of=None):
+    day = [] if as_of is None else ["--as-of", as_of]
+    return score_csv.main(["--buyer", str(buyer), "--csv", str(csv_path), "--out", str(out)] + day)
 
 
 def problems_in_rules(buyer):
@@ -234,9 +243,9 @@ def problems_in_rules(buyer):
     return caught.value.problems
 
 
-def problems_in_csv(path, buyer=DEMO):
+def problems_in_csv(path, buyer=YES_NO):
     with pytest.raises(InputProblem) as caught:
-        read_accounts(path, load_buyer(buyer))
+        read_accounts(path, load_buyer(buyer), AS_OF)
     return caught.value.problems
 
 
@@ -295,7 +304,7 @@ def test_every_formula_character_is_neutralised(tmp_path, out, start):
 def test_50_000_rows_are_read_and_one_more_is_refused(tmp_path):
     header = "Account ID\n"
     body = "".join("X-{}\n".format(n) for n in range(50_000))
-    read_accounts(write_csv(tmp_path, body, header=header), load_buyer(DEMO))  # no InputProblem
+    read_accounts(write_csv(tmp_path, body, header=header), load_buyer(YES_NO), AS_OF)  # no InputProblem
     path = write_csv(tmp_path, body + "one-more\n", header=header)
     assert problems_in_csv(path) == ["The CSV has more than 50,000 rows; split it first."]
 
@@ -333,7 +342,7 @@ def test_an_unknown_check_is_refused(tmp_path):
     ("max_reasons: 6\n", "max_reasons: all\n", 'max_reasons is "all"; it must be a whole number, 1 or more.'),
     ("no_match_reason: No rules matched\n", "no_match_reason:\n", "no_match_reason must be text."),
     ("    points: 20\n", "    points: -5\n", 'The lowest tier, "D", starts at 0, but an account can score -5. Add a tier that starts there.'),
-    ("  hq_country: text\n", "  hq_country: words\n", 'Field "hq_country" has type "words"; use one of whole_number, yes_no, text.'),
+    ("  hq_country: text\n", "  hq_country: words\n", 'Field "hq_country" has type "words"; use one of whole_number, yes_no, text, date.'),
     ("max_reasons: 6\n", "", 'weights.yaml is missing "max_reasons".'),
     ("  Countries: countries\n", "  Countries: nations\n", 'Column "Countries" points to field "nations", which has no type under fields.'),
     ("    max: 199\n", "    max: 20\n", 'Segment "SMB" has a max below its min.'),
@@ -349,7 +358,7 @@ def test_a_mistake_in_the_rules_is_named(tmp_path, old, new, expected):
     ("countries_by_region", "a list of name: value lines"), ("segments", "a list"), ("rules", "a list"), ("tiers", "a list"),
 ])
 def test_a_section_of_the_wrong_shape_is_named(tmp_path, key, kind):
-    rules = yaml.safe_load((DEMO / "weights.yaml").read_text(encoding="utf-8"))
+    rules = yaml.safe_load((YES_NO / "weights.yaml").read_text(encoding="utf-8"))
     rules[key] = "oops"
     buyer = tmp_path / "wrong-shape-buyer"
     buyer.mkdir()
@@ -359,7 +368,7 @@ def test_a_section_of_the_wrong_shape_is_named(tmp_path, key, kind):
 
 @pytest.mark.parametrize("key", ["segments", "tiers"])
 def test_an_empty_list_the_engine_needs_is_named(tmp_path, key):
-    rules = yaml.safe_load((DEMO / "weights.yaml").read_text(encoding="utf-8"))
+    rules = yaml.safe_load((YES_NO / "weights.yaml").read_text(encoding="utf-8"))
     rules[key] = []
     buyer = tmp_path / "empty-section-buyer"
     buyer.mkdir()
@@ -369,13 +378,13 @@ def test_an_empty_list_the_engine_needs_is_named(tmp_path, key):
 
 def test_a_buyer_with_no_country_table_still_loads(tmp_path):
     # Regions earn no points, so a buyer may leave the table empty; every region is then unknown.
-    rules = yaml.safe_load((DEMO / "weights.yaml").read_text(encoding="utf-8"))
+    rules = yaml.safe_load((YES_NO / "weights.yaml").read_text(encoding="utf-8"))
     rules["countries_by_region"] = {}
     buyer = tmp_path / "no-regions-buyer"
     buyer.mkdir()
     (buyer / "weights.yaml").write_text(yaml.safe_dump(rules), encoding="utf-8")
-    accounts, _ = read_accounts(DEMO / "accounts.csv", load_buyer(buyer))
-    assert {r["region"] for r in score_accounts(accounts, load_buyer(buyer))} == {None}
+    accounts, _ = read_accounts(YES_NO / "accounts.csv", load_buyer(buyer), AS_OF)
+    assert {r["region"] for r in score_accounts(accounts, load_buyer(buyer), AS_OF)} == {None}
 
 
 def test_broken_yaml_is_named_with_its_line(tmp_path, capsys, out):
@@ -383,7 +392,7 @@ def test_broken_yaml_is_named_with_its_line(tmp_path, capsys, out):
     buyer = tmp_path / "broken-yaml-buyer"
     buyer.mkdir()
     (buyer / "weights.yaml").write_text("rules: [a, b\nversion: 1\n", encoding="utf-8")
-    assert run_command(DEMO / "accounts.csv", out, buyer=buyer) == 1
+    assert run_command(YES_NO / "accounts.csv", out, buyer=buyer) == 1
     assert "weights.yaml can't be read: check line 2." in capsys.readouterr().out
     assert not out.exists()
 
@@ -398,7 +407,7 @@ def test_a_field_with_no_column_is_named_on_screen(tmp_path, capsys, out):
 
 
 def test_nothing_is_said_about_columns_when_every_field_has_one(capsys, out):
-    assert run_command(DEMO / "accounts.csv", out) == 0
+    assert run_command(YES_NO / "accounts.csv", out) == 0
     assert "No column in the CSV" not in capsys.readouterr().out
 
 
@@ -412,7 +421,7 @@ def test_an_output_path_that_is_a_folder_is_refused_before_scoring(tmp_path, cap
     folder = PROJECT / "output" / "test-a-folder"
     folder.mkdir(parents=True, exist_ok=True)
     try:
-        assert run_command(DEMO / "accounts.csv", folder) == 1
+        assert run_command(YES_NO / "accounts.csv", folder) == 1
         printed = capsys.readouterr().out
         assert "is a folder; give a file name" in printed
         assert "Scored" not in printed
@@ -423,7 +432,7 @@ def test_an_output_path_that_is_a_folder_is_refused_before_scoring(tmp_path, cap
 def test_a_new_nested_output_folder_is_made(capsys):
     nested = PROJECT / "output" / "test-new-folder" / "deeper" / "scores.csv"
     try:
-        assert run_command(DEMO / "accounts.csv", nested) == 0
+        assert run_command(YES_NO / "accounts.csv", nested) == 0
         with open(nested, newline="", encoding="utf-8") as f:
             assert len(list(csv.DictReader(f))) == 20
     finally:
@@ -433,7 +442,7 @@ def test_a_new_nested_output_folder_is_made(capsys):
 def test_an_output_path_under_a_file_is_refused_before_scoring(capsys, out):
     out.parent.mkdir(exist_ok=True)
     out.write_text("a file, not a folder", encoding="utf-8")
-    assert run_command(DEMO / "accounts.csv", out / "scores.csv") == 1
+    assert run_command(YES_NO / "accounts.csv", out / "scores.csv") == 1
     printed = capsys.readouterr().out
     assert "is a file, so nothing can be saved inside it" in printed
     assert "Scored" not in printed
@@ -447,7 +456,7 @@ def test_the_main_demos_results_file_is_never_overwritten(capsys, monkeypatch, t
     (tmp_path / "output").mkdir()
     main_demo = tmp_path / "output" / "scores.json"
     main_demo.write_text("the main demo's results", encoding="utf-8")
-    assert run_command(DEMO / "accounts.csv", tmp_path / "output" / name) == 1
+    assert run_command(YES_NO / "accounts.csv", tmp_path / "output" / name) == 1
     assert "holds the main demo's results" in capsys.readouterr().out
     assert main_demo.read_text(encoding="utf-8") == "the main demo's results"
 
@@ -501,7 +510,7 @@ def test_a_csv_path_that_is_a_folder_gets_a_plain_message(tmp_path, capsys, out)
 
 def test_an_impossible_file_name_is_refused_before_scoring(capsys):
     # No system allows a 300-character file name.
-    assert run_command(DEMO / "accounts.csv", PROJECT / "output" / ("x" * 300 + ".csv")) == 1
+    assert run_command(YES_NO / "accounts.csv", PROJECT / "output" / ("x" * 300 + ".csv")) == 1
     assert "Nothing was scored or written" in capsys.readouterr().out
 
 
@@ -510,7 +519,7 @@ def test_a_results_file_that_cannot_be_saved_gets_a_plain_message(capsys, out):
     out.parent.mkdir(exist_ok=True)
     out.write_text("locked", encoding="utf-8")
     out.chmod(0o444)  # read only
-    assert run_command(DEMO / "accounts.csv", out) == 1
+    assert run_command(YES_NO / "accounts.csv", out) == 1
     assert "The results could not be saved to" in capsys.readouterr().out
     assert out.read_text(encoding="utf-8") == "locked"
 
@@ -567,9 +576,9 @@ def test_the_csv_being_scored_is_not_overwritten_through_a_link(stand_in_output,
 
 def test_the_default_results_name_does_not_overwrite_the_csv_being_scored(stand_in_output, capsys):
     # With no --out, the results go to output/<buyer>-scores.csv. Here that is the input list.
-    source = stand_in_output / "northwind-demo-scores.csv"
+    source = stand_in_output / "yes-no-seller-scores.csv"
     source.write_text(HEADER + GOOD_ROW, encoding="utf-8")
-    assert score_csv.main(["--buyer", str(DEMO), "--csv", str(source)]) == 1
+    assert score_csv.main(["--buyer", str(YES_NO), "--csv", str(source)]) == 1
     assert "is the CSV being scored" in capsys.readouterr().out
     assert source.read_text(encoding="utf-8") == HEADER + GOOD_ROW
 
@@ -580,8 +589,8 @@ def test_the_default_results_name_cannot_lead_outside_the_output_folder(stand_in
     # A link inside output/ with the default name, pointing at a file outside it.
     outside = tmp_path / "outside.csv"
     outside.write_text("not ours to replace", encoding="utf-8")
-    (stand_in_output / "northwind-demo-scores.csv").symlink_to(outside)
-    assert score_csv.main(["--buyer", str(DEMO), "--csv", str(DEMO / "accounts.csv")]) == 1
+    (stand_in_output / "yes-no-seller-scores.csv").symlink_to(outside)
+    assert score_csv.main(["--buyer", str(YES_NO), "--csv", str(YES_NO / "accounts.csv")]) == 1
     assert "must be inside the output folder" in capsys.readouterr().out
     assert outside.read_text(encoding="utf-8") == "not ours to replace"
 
@@ -594,7 +603,185 @@ def test_an_output_folder_that_is_itself_a_link_works(stand_in_output, tmp_path,
     real_folder.mkdir()
     stand_in_output.symlink_to(real_folder)
     extra = [part.format(output=stand_in_output) for part in extra]
-    name = "named.csv" if extra else "northwind-demo-scores.csv"
-    assert score_csv.main(["--buyer", str(DEMO), "--csv", str(DEMO / "accounts.csv")] + extra) == 0
+    name = "named.csv" if extra else "yes-no-seller-scores.csv"
+    assert score_csv.main(["--buyer", str(YES_NO), "--csv", str(YES_NO / "accounts.csv")] + extra) == 0
     assert "Saved 20 results to output/{} ".format(name) in capsys.readouterr().out
     assert (real_folder / name).is_file()
+
+
+# Dated triggers and the why-now line (hs-2). Every date and line is worked out by hand from 2026-12-17.
+
+DATE_HEADER = ("Account ID,Company,Employees,HQ Country,Countries,Industry,"
+               "Funding reported,New ops leader reported,Hiring surge reported,Last engaged\n")
+
+
+def results_of(buyer, csv_path=None, as_of=AS_OF):
+    rules = load_buyer(buyer)
+    accounts, _ = read_accounts(csv_path or buyer / "accounts.csv", rules, as_of)
+    return score_accounts(accounts, rules, as_of)
+
+
+def score_dates(tmp_path, dates, as_of=AS_OF):
+    """One account that earns points from its dates only. `dates`: funding, ops leader, hiring surge, engaged."""
+    return results_of(DEMO, write_csv(tmp_path, "X-1,Harbor,90,Canada,1,retail,{}\n".format(dates), header=DATE_HEADER), as_of)[0]
+
+
+def test_the_20_dated_accounts_score_as_they_did_with_yes_and_no():
+    def without_the_line(results):
+        return [{key: value for key, value in result.items() if key != "why_now"} for result in results]
+    assert without_the_line(results_of(DEMO)) == without_the_line(results_of(YES_NO))
+
+
+def test_why_now_lines_of_the_demo_accounts():
+    lines = {result["id"]: result["why_now"] for result in results_of(DEMO)}
+    assert lines["NW-012"] == "Raised funding, reported 2026-09-25."
+    assert lines["NW-001"] == (
+        "Raised funding, reported 2026-11-20. Also: new operations leader, reported 2026-12-02; last engaged on 2026-12-05."
+    )
+    # Both earn 15 points, so the newer one goes first, though the rules file lists it second.
+    assert lines["NW-015"] == "Hiring surge, reported 2026-11-14. Also: new operations leader, reported 2026-03-30."
+    assert lines["NW-003"] == "No trigger yet."  # every date is past its limit
+    assert lines["NW-009"] == "" and lines["NW-013"] == ""  # these two need review
+
+
+def test_equal_points_and_equal_dates_keep_the_order_of_the_rules_file(tmp_path):
+    result = score_dates(tmp_path, ",2026-11-14,2026-11-14,")
+    assert result["why_now"] == "New operations leader, reported 2026-11-14. Also: hiring surge, reported 2026-11-14."
+
+
+def test_an_account_with_no_dates_has_no_trigger_yet(tmp_path):
+    result = score_dates(tmp_path, ",,,")
+    assert result["why_now"] == "No trigger yet."
+    assert result["unknown"] == ["funded_recently", "new_ops_leader", "hiring_surge", "days_since_engaged"]
+
+
+@pytest.mark.parametrize("last_day, day_after, points, line", [
+    ("2026-06-17,,,", "2026-06-16,,,", 20, "Raised funding, reported 2026-06-17."),
+    (",2025-12-17,,", ",2025-12-16,,", 15, "New operations leader, reported 2025-12-17."),
+    (",,2026-06-17,", ",,2026-06-16,", 15, "Hiring surge, reported 2026-06-17."),
+    (",,,2026-11-17", ",,,2026-11-16", 10, "Last engaged on 2026-11-17."),
+])
+def test_a_trigger_counts_up_to_the_last_day_of_its_limit(tmp_path, last_day, day_after, points, line):
+    inside = score_dates(tmp_path, last_day)
+    assert (inside["score"], inside["why_now"]) == (points, line)
+    outside = score_dates(tmp_path, day_after)
+    assert (outside["score"], outside["why_now"]) == (0, "No trigger yet.")
+
+
+def test_something_that_happened_on_the_as_of_date_counts(tmp_path):
+    assert score_dates(tmp_path, "2026-12-17,,,")["why_now"] == "Raised funding, reported 2026-12-17."
+
+
+NOT_A_DATE = "is not a date written like 2026-12-05"
+
+
+@pytest.mark.parametrize("cell, problem", [
+    ("12/05/2026", NOT_A_DATE), ("2026-2-5", NOT_A_DATE), ("20261205", NOT_A_DATE), ("2026-12-05T09:00", NOT_A_DATE),
+    ("yes", NOT_A_DATE), ("12", NOT_A_DATE), ("\u0662\u0660\u0662\u0666-12-05", NOT_A_DATE),
+    ("2026-02-30", "is not a real date"), ("2026-12-18", "is after 2026-12-17, the day ages are counted from"),
+])
+def test_a_bad_date_is_named_and_nothing_is_written(tmp_path, capsys, out, cell, problem):
+    path = write_csv(tmp_path, "X-1,Harbor,90,Canada,1,retail,,,{},\n".format(cell), header=DATE_HEADER)
+    assert run_command(path, out, buyer=DEMO, as_of="2026-12-17") == 1
+    assert 'Row 2, column "Hiring surge reported": "{}" {}.'.format(cell, problem) in capsys.readouterr().out
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("old, new, expected", [
+    ("    why_now: Last engaged on {date}\n", "    why_now: Engaged lately\n",
+     'Rule "Engaged in the last 30 days" has why_now "Engaged lately"; it needs {date} exactly once and no other braces.'),
+    ("    why_now: Last engaged on {date}\n", "    why_now: From {date} to {date}\n",
+     'Rule "Engaged in the last 30 days" has why_now "From {date} to {date}"; it needs {date} exactly once and no other braces.'),
+    ("    why_now: Last engaged on {date}\n", "    why_now: On {date} by {name}\n",
+     'Rule "Engaged in the last 30 days" has why_now "On {date} by {name}"; it needs {date} exactly once and no other braces.'),
+    ("    why_now: Last engaged on {date}\n", "    why_now: On {{date}}\n",
+     'Rule "Engaged in the last 30 days" has why_now "On {{date}}"; it needs {date} exactly once and no other braces.'),
+    ("    why_now: Last engaged on {date}\n", "    why_now:\n", 'Rule "Engaged in the last 30 days" has a why_now that is not text.'),
+    ("    reason: Operates in 2 or more countries\n", "    reason: Operates in 2 or more countries\n    why_now: Grew on {date}\n",
+     'Rule "Operates in 2 or more countries" has a why_now, so it must read a date field; "countries" is whole_number.'),
+    ("    points: 10\n", "    points: 0\n", 'Rule "Engaged in the last 30 days" has a why_now but earns no points, so it can\'t be a trigger.'),
+    ("    check: at_most\n    value: 30\n", "    check: at_least\n    value: 30\n",
+     'Rule "Engaged in the last 30 days" uses check "at_least" on "days_since_engaged", which is a date; only at_most works on a date.'),
+    ("    check: at_most\n    value: 30\n", "    check: is_true\n",
+     'Rule "Engaged in the last 30 days" uses check "is_true" on "days_since_engaged", which is a date; only at_most works on a date.'),
+    ("    check: at_most\n    value: 30\n", "    check: in_list\n    value: [30]\n",
+     'Rule "Engaged in the last 30 days" uses check "in_list" on "days_since_engaged", which is a date; only at_most works on a date.'),
+    ("  name: text\n", "  name: date\n", 'name_field "name" is date; a date can only be read by a rule.'),
+])
+def test_a_mistake_in_a_dated_rule_is_named_and_nothing_is_written(tmp_path, capsys, out, old, new, expected):
+    buyer = buyer_with(tmp_path, (old, new), seller=DEMO)
+    assert problems_in_rules(buyer) == [expected]
+    assert run_command(DEMO / "accounts.csv", out, buyer=buyer, as_of="2026-12-17") == 1
+    assert expected in capsys.readouterr().out
+    assert not out.exists()
+
+
+def test_a_second_seller_gets_its_own_triggers_limits_and_lines():
+    results = results_of(SECOND_SELLER)
+    assert [(r["id"], r["score"], r["tier"], r["segment"], r["region"]) for r in results] == [
+        ("S-1", 100, "Hot", "Large", "Europe"), ("S-2", 50, "Warm", "Small", "Europe"), ("S-3", 0, "Cold", "Small", None),
+    ]
+    assert [r["why_now"] for r in results] == [
+        # CIO keeps its capitals in the middle of the line.
+        "Security incident, reported 2026-11-30. Also: tender opened on 2026-12-01; CIO hired on 2026-10-01.",
+        "Tender opened on 2026-11-10.",
+        "No trigger yet.",
+    ]
+
+
+def test_capitals_do_not_matter_in_a_list_the_rules_read(tmp_path):
+    body = "x-1,HARBOR Freight,1200,united states,4,LOGISTICS,,,,\n"
+    result = results_of(DEMO, write_csv(tmp_path, body, header=DATE_HEADER))[0]
+    assert (result["score"], result["region"]) == (40, "North America")  # industry 25, countries 15
+    assert (result["id"], result["name"]) == ("x-1", "HARBOR Freight")  # never changed
+
+
+def test_a_name_or_id_keeps_its_capitals_even_when_a_rule_lists_it(tmp_path):
+    changes = ("    value: [logistics, construction, field services, manufacturing]\n", "    value: [harbor]\n")
+    for field in ("id", "name"):
+        folder = tmp_path / field
+        folder.mkdir()
+        buyer = buyer_with(folder, changes, ("  - field: industry\n", "  - field: {}\n".format(field)))
+        result = results_of(buyer, write_csv(folder, "HARBOR,HARBOR,90,Canada,1,retail,no,no,no,\n"))[0]
+        assert (result["id"], result["name"], result["score"]) == ("HARBOR", "HARBOR", 0)
+
+
+def test_one_word_with_two_spellings_in_the_rules_is_refused(tmp_path):
+    # Whichever spelling a cell is changed to, the other rule would stop matching.
+    buyer = buyer_with(tmp_path, ("rules:\n", "rules:\n  - {field: industry, check: in_list, value: [Logistics], points: 1, reason: Two}\n"))
+    assert problems_in_rules(buyer) == ['The rules spell one word of "industry" two ways: "Logistics" and "logistics". Use one.']
+
+
+def test_the_command_shows_and_saves_the_why_now_line(capsys, out):
+    assert run_command(DEMO / "accounts.csv", out, buyer=DEMO, as_of="2026-12-17") == 0
+    line = "Raised funding, reported 2026-11-20. Also: new operations leader, reported 2026-12-02; last engaged on 2026-12-05."
+    printed = capsys.readouterr().out
+    assert "      Why now: " + line in printed
+    assert printed.count("Why now: ") == 10
+    assert "as of 2026-12-17" in printed
+    with open(out, newline="", encoding="utf-8") as f:
+        rows = {row["id"]: row for row in csv.DictReader(f)}
+    assert rows["NW-001"]["why_now"] == line
+    assert rows["NW-003"]["why_now"] == "No trigger yet."
+    assert rows["NW-009"]["why_now"] == ""
+
+
+def test_ages_are_counted_from_today_unless_the_command_names_a_day(tmp_path, capsys, out, monkeypatch):
+    path = write_csv(tmp_path, "X-1,Harbor,90,Canada,1,retail,2026-06-17,,,\n", header=DATE_HEADER)
+    monkeypatch.setattr(score_csv, "today", lambda: date(2026, 12, 18))  # 184 days later: one too many
+    assert run_command(path, out, buyer=DEMO) == 0
+    assert "Why now: No trigger yet." in capsys.readouterr().out
+    assert run_command(path, out, buyer=DEMO, as_of="2026-12-17") == 0
+    assert "Why now: Raised funding, reported 2026-06-17." in capsys.readouterr().out
+
+
+def test_today_is_the_computers_own_date():
+    before = date.today()
+    assert before <= score_csv.today() <= date.today()
+
+
+@pytest.mark.parametrize("value, problem", [("17/12/2026", NOT_A_DATE), ("2026-02-30", "is not a real date"), ("", NOT_A_DATE)])
+def test_a_bad_as_of_date_is_named_and_nothing_is_written(capsys, out, value, problem):
+    assert run_command(DEMO / "accounts.csv", out, buyer=DEMO, as_of=value) == 1
+    assert '--as-of "{}" {}.'.format(value, problem) in capsys.readouterr().out
+    assert not out.exists()

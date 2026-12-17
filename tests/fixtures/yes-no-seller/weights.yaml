@@ -1,0 +1,130 @@
+# A made-up seller for the tests. Its signals are yes/no columns and a number of
+# days, not dates. These are the Northwind Ops rules and 20 accounts as they
+# were in version 1, before dates, so the tests can also prove that version 2
+# gives every account the same score.
+
+# Bump this number whenever a rule, a band or a tier cutoff changes.
+version: 1
+
+# Which field is the account's unique id, and which is its name.
+id_field: id
+name_field: name
+
+# The type of every field the rules read. A CSV cell is always text, so the
+# engine needs this to read it. Types: whole_number (0 or more), yes_no, text.
+# An empty cell means "unknown", never "no".
+fields:
+  id: text
+  name: text
+  employees: whole_number
+  hq_country: text
+  countries: whole_number
+  industry: text
+  funded_recently: yes_no
+  new_ops_leader: yes_no
+  hiring_surge: yes_no
+  days_since_engaged: whole_number
+
+# Which CSV header holds which field. A header that is already the field's
+# name needs no line here. Headers not listed and not a field are ignored.
+columns:
+  Account ID: id
+  Company: name
+  Employees: employees
+  HQ Country: hq_country
+  Countries: countries
+  Industry: industry
+  Raised funding (last 6 months): funded_recently
+  New ops leader: new_ops_leader
+  Hiring surge: hiring_surge
+  Days since last engaged: days_since_engaged
+
+# Company size decides the segment. It earns no points.
+segment_field: employees
+segments:
+  - name: SMB
+    min: 50
+    max: 199
+  - name: Mid-Market
+    min: 200
+    max: 699
+  - name: Sub-Enterprise
+    min: 700
+    max: 999
+  - name: Enterprise
+    min: 1000
+    max: 5000
+  - name: Large Enterprise
+    min: 5001
+    max: null
+
+# Headquarters country decides the region. It earns no points.
+region_field: hq_country
+regions:
+  - North America
+  - EMEA
+  - APAC
+  - LATAM
+countries_by_region:
+  North America:
+    - United States
+    - Canada
+  EMEA:
+    - United Kingdom
+    - Germany
+    - France
+    - Netherlands
+    - Israel
+  APAC:
+    - Australia
+    - Singapore
+    - Japan
+    - India
+  LATAM:
+    - Brazil
+    - Mexico
+    - Argentina
+
+# Six rules that add up to 100 points. Fit (industry, countries) tops out at
+# 40, so an account needs timing signals to reach Tier A.
+rules:
+  - field: industry
+    check: in_list
+    value: [logistics, construction, field services, manufacturing]
+    points: 25
+    reason: Operations-heavy industry
+  - field: funded_recently
+    check: is_true
+    points: 20
+    reason: Raised funding in the last 6 months
+  - field: countries
+    check: at_least
+    value: 2
+    points: 15
+    reason: Operates in 2 or more countries
+  - field: new_ops_leader
+    check: is_true
+    points: 15
+    reason: New operations leader
+  - field: hiring_surge
+    check: is_true
+    points: 15
+    reason: Hiring surge
+  - field: days_since_engaged
+    check: at_most
+    value: 30
+    points: 10
+    reason: Engaged in the last 30 days
+
+tiers:
+  - name: A
+    min_score: 75
+  - name: B
+    min_score: 55
+  - name: C
+    min_score: 35
+  - name: D
+    min_score: 0
+
+max_reasons: 6
+no_match_reason: No rules matched

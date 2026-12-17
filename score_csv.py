@@ -1,11 +1,16 @@
 """Score any CSV of accounts against any buyer's rules, in one command.
 
 Prints how many accounts landed in each tier, the top 10 with every reason
-behind their score, and the accounts that fit no segment and need a person to
-look at them. Saves every result, in ranking order, to a CSV in output/.
+behind their score and why to reach out now, and the accounts that fit no
+segment and need a person to look at them. Saves every result, in ranking
+order, to a CSV in output/.
 
 Run from the project folder:
-    python score_csv.py --buyer buyers/northwind-demo --csv buyers/northwind-demo/accounts.csv
+    python score_csv.py --buyer buyers/northwind-demo --csv buyers/northwind-demo/accounts.csv --as-of 2026-12-17
+
+Some rules count how long ago something happened. They count from today, or from
+the day given with --as-of. The sample accounts have fixed dates, so they need
+it: counted from a later day, their news would be too old to score.
 
 If the rules or the CSV have a problem, every problem is listed by row,
 column and value, the command exits with code 1, and nothing is written.
@@ -13,9 +18,10 @@ column and value, the command exits with code 1, and nothing is written.
 import argparse
 import sys
 import unicodedata
+from datetime import date
 from pathlib import Path
 
-from scoring.csv_input import InputProblem, load_buyer, read_accounts, score_accounts, write_scores_csv
+from scoring.csv_input import InputProblem, load_buyer, read_accounts, read_date, score_accounts, write_scores_csv
 
 PROJECT_FOLDER = Path(__file__).resolve().parent
 OUTPUT_FOLDER = PROJECT_FOLDER / "output"
@@ -28,7 +34,22 @@ def parse_args(argv):
     parser.add_argument("--buyer", required=True, help="the buyer's folder, holding its weights.yaml")
     parser.add_argument("--csv", required=True, help="the CSV of accounts to score")
     parser.add_argument("--out", help="where to save the results (inside output/); default output/<buyer>-scores.csv")
+    parser.add_argument("--as-of", help="the day ages are counted from, written like 2026-12-05; default today")
     return parser.parse_args(argv)
+
+
+def today():
+    return date.today()
+
+
+def as_of_date(args):
+    """The day ages are counted from: the one the command names, or today."""
+    if args.as_of is None:
+        return today()
+    day, problem = read_date(args.as_of)
+    if problem:
+        raise InputProblem(['--as-of "{}" {}.'.format(args.as_of, problem)])
+    return day
 
 
 def say(text=""):
@@ -82,6 +103,7 @@ def print_summary(results, missing, rules):
     for rank, result in enumerate(scored[:TOP_ACCOUNTS_SHOWN], start=1):
         say("  {:>2}. {}  {}  ({}, {})".format(rank, result["id"], result["name"], result["segment"], result["region"] or "region unknown"))
         say("      Score {}, Tier {}: {}".format(result["score"], result["tier"], "; ".join(result["reasons"])))
+        say("      Why now: {}".format(result["why_now"]))
 
     if needs_review:
         say()
@@ -95,8 +117,9 @@ def main(argv=None):
     args = parse_args(argv)
     try:
         out_path = output_path(args)
+        as_of = as_of_date(args)
         rules = load_buyer(args.buyer)
-        accounts, missing = read_accounts(args.csv, rules)
+        accounts, missing = read_accounts(args.csv, rules, as_of)
     except InputProblem as problem:
         say("Nothing was scored or written. Fix these and run it again:")
         for line in problem.problems:
@@ -109,7 +132,7 @@ def main(argv=None):
         say("Nothing was scored or written: {} can't be opened ({}).".format(error.filename, error.strerror))
         return 1
 
-    results = score_accounts(accounts, rules)
+    results = score_accounts(accounts, rules, as_of)
     print_summary(results, missing, rules)
     say()
     try:
@@ -119,7 +142,7 @@ def main(argv=None):
         say("The results could not be saved to {} ({}).".format(out_path, error.strerror))
         return 1
     shown = Path(OUTPUT_FOLDER.name) / out_path.relative_to(OUTPUT_FOLDER.resolve())
-    say("Saved {} results to {} (rules version {})".format(len(results), shown, rules["version"]))
+    say("Saved {} results to {} (rules version {}, as of {})".format(len(results), shown, rules["version"], as_of))
     return 0
 
 

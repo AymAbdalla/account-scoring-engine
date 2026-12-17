@@ -5,12 +5,18 @@ buyers/northwind-demo/) holds a weights.yaml with the same shape as the main
 one, plus four keys that tell this file how to read a CSV:
 
 - id_field and name_field: which fields are the account's id and name.
-- fields: the type of every field the rules read (whole_number, yes_no, text).
-  A CSV cell is always text, so the type says how to read it.
+- fields: the type of every field the rules read (whole_number, yes_no, text,
+  date). A CSV cell is always text, so the type says how to read it.
 - columns (optional): which CSV header holds which field.
 
 Scoring itself is the existing engine (score_account), so segments, every
 reason, tiers and Needs review work exactly as they do for the sample data.
+
+Dates are known only here. A date becomes the number of days before the as-of
+date (the day ages are counted from), and the engine's at_most check compares
+that with the rule's age limit. A rule on a date can carry a why_now text. It
+is then a trigger: a dated reason to reach out now, named in the account's
+why-now line.
 
 Input is treated as hostile until checked. Every problem found is collected,
 and the caller gets them all at once as an InputProblem, before anything is
@@ -19,15 +25,17 @@ scored or written.
 import csv
 import math
 import re
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
 
-from scoring.engine import load_rules, score_account, segment_problem
+from scoring.engine import load_rules, rule_matches, score_account, segment_problem
 
-FIELD_TYPES = ("whole_number", "yes_no", "text")
+FIELD_TYPES = ("whole_number", "yes_no", "text", "date")
 KNOWN_CHECKS = ("at_least", "at_most", "is_true", "in_list")
-# The field type each check can run on. in_list works on any type.
+# The field type each check can run on. in_list works on any type but a date,
+# and at_most is the only check that works on a date.
 CHECK_NEEDS = {"at_least": "whole_number", "at_most": "whole_number", "is_true": "yes_no"}
 # The shape each section of weights.yaml must have, and how to say it.
 SECTION_SHAPES = {
@@ -42,6 +50,9 @@ MAX_ROWS = 50_000
 MAX_QUOTED = 40  # characters of a bad cell shown in a problem message
 YES = {"yes", "y", "true", "1"}
 NO = {"no", "n", "false", "0"}
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")  # 2026-12-05 and no other shape
+DATE_SLOT = "{date}"  # where a why_now text gets the real date
+NO_TRIGGER = "No trigger yet."
 WHOLE_NUMBER = re.compile(r"^-?(\d{1,3}(,\d{3})+|\d+)$")  # 1200 or 1,200; below zero is refused later
 REQUIRED_KEYS = (
     "version", "id_field", "name_field", "fields", "segment_field", "segments",
@@ -101,6 +112,9 @@ def load_buyer(buyer_dir):
     problems += tier_problems(rules) + other_problems(rules)
     if problems:
         raise InputProblem(problems)
+    problems = spelling_problems(rules)  # reads the lists, so they must be sound first
+    if problems:
+        raise InputProblem(problems)
     return rules
 
 
@@ -117,6 +131,8 @@ def field_problems(rules):
         elif key == "segment_field" and fields[rules[key]] != "whole_number":
             problems.append('segment_field "{}" is {}; it must be whole_number, because segments are size bands.'.format(
                 rules[key], fields[rules[key]]))
+        elif fields[rules[key]] == "date":
+            problems.append('{} "{}" is date; a date can only be read by a rule.'.format(key, rules[key]))
     for header, field in (rules.get("columns") or {}).items():
         if not is_declared(field, fields):
             problems.append('Column "{}" points to field "{}", which has no type under fields.'.format(header, field))
@@ -143,6 +159,10 @@ def rule_problems(rules):
             problems.append('Rule "{}" reads field "{}", which has no type under fields.'.format(reason, field))
         if check not in KNOWN_CHECKS:
             problems.append('Rule "{}" has an unknown check "{}".'.format(reason, check))
+        elif is_declared(field, fields) and fields[field] == "date":
+            if check != "at_most":
+                problems.append('Rule "{}" uses check "{}" on "{}", which is a date; only at_most works on a date.'.format(
+                    reason, check, field))
         elif is_declared(field, fields) and check in CHECK_NEEDS and fields[field] != CHECK_NEEDS[check]:
             problems.append('Rule "{}" uses check "{}", which needs a {} field; "{}" is {}.'.format(
                 reason, check, CHECK_NEEDS[check], field, fields[field]))
@@ -157,6 +177,52 @@ def rule_problems(rules):
             problems.append('Rule "{}" has no points.'.format(reason))
         elif not is_number(points):
             problems.append('Rule "{}" has points "{}", which is not a number.'.format(reason, points))
+        if "why_now" in rule:
+            problems += why_now_problems(rule, reason, fields)
+    return problems
+
+
+def why_now_problems(rule, reason, fields):
+    """Check a rule that is a trigger: it reads a date, earns points, and its text has one place for the date."""
+    field, points, text = rule.get("field"), rule.get("points"), rule["why_now"]
+    problems = []
+    if not isinstance(text, str):
+        problems.append('Rule "{}" has a why_now that is not text.'.format(reason))
+    elif text.count(DATE_SLOT) != 1 or set("{}") & set(text.replace(DATE_SLOT, "")):
+        problems.append('Rule "{}" has why_now "{}"; it needs {} exactly once and no other braces.'.format(reason, text, DATE_SLOT))
+    if is_declared(field, fields) and fields[field] != "date":
+        problems.append('Rule "{}" has a why_now, so it must read a date field; "{}" is {}.'.format(reason, field, fields[field]))
+    if is_number(points) and points <= 0:
+        problems.append('Rule "{}" has a why_now but earns no points, so it can\'t be a trigger.'.format(reason))
+    return problems
+
+
+def listed_words(rules):
+    """Every (field, word) the rules compare a text cell with: the in_list rules and the country table.
+
+    The id and the name are left out, because they are never changed.
+    """
+    words = [(rule["field"], word) for rule in rules["rules"] if rule["check"] == "in_list" for word in rule["value"]]
+    words += [(rules["region_field"], country) for countries in rules["countries_by_region"].values() for country in countries]
+    return [
+        (field, word) for field, word in words
+        if isinstance(word, str) and rules["fields"][field] == "text" and field not in (rules["id_field"], rules["name_field"])
+    ]
+
+
+def rules_spelling(rules):
+    """The rules' own spelling of every listed word, by field and by the word without its capitals."""
+    return {(field, word.casefold()): word for field, word in listed_words(rules)}
+
+
+def spelling_problems(rules):
+    """Refuse two spellings of one word: a cell can be changed to only one, so the other would never match."""
+    kept = rules_spelling(rules)
+    problems = []
+    for field, word in listed_words(rules):
+        other = kept[(field, word.casefold())]
+        if word != other:
+            problems.append('The rules spell one word of "{}" two ways: "{}" and "{}". Use one.'.format(field, word, other))
     return problems
 
 
@@ -227,8 +293,21 @@ def other_problems(rules):
     return problems
 
 
-def read_cell(text, kind):
-    """Turn one CSV cell into a value of its type. Returns (value, problem)."""
+def read_date(text):
+    """Read a date written like 2026-12-05. Returns (date, problem)."""
+    if not DATE.fullmatch(text):
+        return None, "is not a date written like 2026-12-05"
+    try:
+        return date.fromisoformat(text), None
+    except ValueError:  # the right shape, but no such day
+        return None, "is not a real date"
+
+
+def read_cell(text, kind, as_of):
+    """Turn one CSV cell into a value of its type. Returns (value, problem).
+
+    A date becomes the number of days before `as_of`.
+    """
     text = text.strip()
     if text == "":
         return None, None  # empty means unknown, never "no"
@@ -247,6 +326,13 @@ def read_cell(text, kind):
         if text.lower() in NO:
             return False, None
         return None, "is not yes or no"
+    if kind == "date":
+        day, problem = read_date(text)
+        if problem:
+            return None, problem
+        if day > as_of:
+            return None, "is after {}, the day ages are counted from".format(as_of)
+        return (as_of - day).days, None
     return text, None
 
 
@@ -280,8 +366,8 @@ def match_columns(headers, rules):
     return columns, missing
 
 
-def read_accounts(csv_path, rules):
-    """Read a CSV into accounts the engine can score.
+def read_accounts(csv_path, rules, as_of):
+    """Read a CSV into accounts the engine can score. `as_of` is the date that ages are counted from.
 
     Returns the accounts, and one line for each field that has no column, so
     the caller can warn about a missing or misspelled header. Raises
@@ -289,6 +375,7 @@ def read_accounts(csv_path, rules):
     """
     fields = rules["fields"]
     id_field = rules["id_field"]
+    spelling = rules_spelling(rules)
     problems = []
     accounts = []
     first_row_of_id = {}
@@ -308,7 +395,9 @@ def read_accounts(csv_path, rules):
                 account = {field: None for field in fields}
                 for position, header, field in columns:
                     raw = cells[position].strip() if position < len(cells) else ""
-                    value, problem = read_cell(raw, fields[field])
+                    value, problem = read_cell(raw, fields[field], as_of)
+                    if isinstance(value, str):  # "LOGISTICS" becomes the rules' own "logistics"
+                        value = spelling.get((field, value.casefold()), value)
                     if problem:
                         problem = '"{}" {}'.format(quoted(raw), problem)
                     elif field == id_field and value is None:
@@ -333,8 +422,34 @@ def read_accounts(csv_path, rules):
     return accounts, missing
 
 
-def score_accounts(accounts, rules):
-    """Score every account and return the results in ranking order.
+def why_now_line(account, rules, as_of):
+    """Say what happened at a scored account and when, so a person knows why to reach out today.
+
+    Most points first, then the newest, then the order of the rules file. It
+    runs the engine's own check on each rule, so it can't name a trigger that
+    earned no points.
+    """
+    triggers = []
+    for rule in rules["rules"]:
+        days = account[rule["field"]]
+        if "why_now" in rule and days is not None and rule_matches(rule, days):
+            triggers.append((rule["points"], days, rule["why_now"]))
+    if not triggers:
+        return NO_TRIGGER
+    triggers.sort(key=lambda trigger: (-trigger[0], trigger[1]))  # fewest days ago is the newest
+    first, *others = [text.replace(DATE_SLOT, str(as_of - timedelta(days=days))) for _, days, text in triggers]
+    also = " Also: {}.".format("; ".join(small_first_letter(text) for text in others)) if others else ""
+    return "{}.{}".format(first, also)
+
+
+def small_first_letter(text):
+    """Make the first letter small, unless the first word is all capitals, such as CIO."""
+    first_word = text.split(" ")[0]
+    return text if len(first_word) > 1 and first_word.isupper() else text[:1].lower() + text[1:]
+
+
+def score_accounts(accounts, rules, as_of):
+    """Score every account and return the results in ranking order. `as_of` is the date given to read_accounts.
 
     Highest score first, then by id. Accounts that fit no segment are not
     scored; they come last, by id, with a note saying why.
@@ -350,6 +465,7 @@ def score_accounts(accounts, rules):
             "segment": result["segment"],
             "region": result["region"],
             "reasons": result["top_reasons"],
+            "why_now": "" if result["score"] is None else why_now_line(account, rules, as_of),
             "unknown": result["unknown"],
             "note": segment_problem(account, rules) or "",
         })
@@ -374,7 +490,7 @@ def safe_cell(value):
 
 def write_scores_csv(results, path):
     """Write the ranked results to a CSV, one row per account."""
-    columns = ["rank", "id", "name", "tier", "score", "segment", "region", "reasons", "unknown", "note"]
+    columns = ["rank", "id", "name", "tier", "score", "segment", "region", "reasons", "why_now", "unknown", "note"]
     with open(path, "w", newline="", encoding="utf-8") as out_file:
         writer = csv.writer(out_file)
         writer.writerow(columns)
@@ -388,6 +504,7 @@ def write_scores_csv(results, path):
                 result["segment"],
                 result["region"],
                 "; ".join(result["reasons"]),
+                result["why_now"],
                 "; ".join(result["unknown"]),
                 result["note"],
             )])

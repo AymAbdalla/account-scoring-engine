@@ -6,14 +6,17 @@
 # engine read a CSV: id_field, name_field, fields and columns.
 
 # Bump this number whenever a rule, a band or a tier cutoff changes.
-version: 1
+# Version 2: the four signals are dates, not yes/no or a number of days.
+version: 2
 
 # Which field is the account's unique id, and which is its name.
 id_field: id
 name_field: name
 
 # The type of every field the rules read. A CSV cell is always text, so the
-# engine needs this to read it. Types: whole_number (0 or more), yes_no, text.
+# engine needs this to read it. Types: whole_number (0 or more), yes_no, text,
+# date. A date column holds the most recent time something happened, written
+# like 2026-12-05; a rule then sees how many days ago that was.
 # An empty cell means "unknown", never "no".
 fields:
   id: text
@@ -22,10 +25,10 @@ fields:
   hq_country: text
   countries: whole_number
   industry: text
-  funded_recently: yes_no
-  new_ops_leader: yes_no
-  hiring_surge: yes_no
-  days_since_engaged: whole_number
+  funded_recently: date
+  new_ops_leader: date
+  hiring_surge: date
+  days_since_engaged: date
 
 # Which CSV header holds which field. A header that is already the field's
 # name needs no line here. Headers not listed and not a field are ignored.
@@ -36,10 +39,10 @@ columns:
   HQ Country: hq_country
   Countries: countries
   Industry: industry
-  Raised funding (last 6 months): funded_recently
-  New ops leader: new_ops_leader
-  Hiring surge: hiring_surge
-  Days since last engaged: days_since_engaged
+  Funding reported: funded_recently
+  New ops leader reported: new_ops_leader
+  Hiring surge reported: hiring_surge
+  Last engaged: days_since_engaged
 
 # Company size decides the segment. It earns no points.
 segment_field: employees
@@ -89,6 +92,10 @@ countries_by_region:
 
 # Six rules that add up to 100 points. Fit (industry, countries) tops out at
 # 40, so an account needs timing signals to reach Tier A.
+#
+# On a date field, at_most is the age limit in days. A rule with a why_now text
+# is a trigger: when it matches, the text goes into the account's why-now line
+# with the real date in place of {date}.
 rules:
   - field: industry
     check: in_list
@@ -96,27 +103,34 @@ rules:
     points: 25
     reason: Operations-heavy industry
   - field: funded_recently
-    check: is_true
+    check: at_most
+    value: 183
     points: 20
     reason: Raised funding in the last 6 months
+    why_now: Raised funding, reported {date}
   - field: countries
     check: at_least
     value: 2
     points: 15
     reason: Operates in 2 or more countries
   - field: new_ops_leader
-    check: is_true
+    check: at_most
+    value: 365
     points: 15
     reason: New operations leader
+    why_now: New operations leader, reported {date}
   - field: hiring_surge
-    check: is_true
+    check: at_most
+    value: 183
     points: 15
     reason: Hiring surge
+    why_now: Hiring surge, reported {date}
   - field: days_since_engaged
     check: at_most
     value: 30
     points: 10
     reason: Engaged in the last 30 days
+    why_now: Last engaged on {date}
 
 tiers:
   - name: A

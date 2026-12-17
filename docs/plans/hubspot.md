@@ -244,11 +244,18 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 - 2026-12-17 (hs-1): "Every property exists with the right choices" means exactly the plan's choices. A choice HubSpot has and the engine doesn't know is a problem too, and the message does not repeat it, because someone else wrote it.
 - 2026-12-17 (hs-1): "Tries again, at most 4 times" means 5 tries in all, after waits of 2, 4, 8 and 16 seconds. Together that is longer than the 10 seconds HubSpot counts its limit over.
 - 2026-12-17 (hs-1): The waiting and trying again is built now, in the one client, because setup and the check use it too.
+- 2026-12-17 (hs-2): The four date fields keep their old names in the rules file (`funded_recently`, `new_ops_leader`, `hiring_surge`, `days_since_engaged`), so the `unknown` column says the same as today, as check 1 asks. Only the column headers in the CSV changed.
+- 2026-12-17 (hs-2): "Anything else is a named problem" for `why_now` also covers a rule that earns no points or takes points away, because the line may never name a trigger that earned none. The id, name and region fields can't be dates.
+- 2026-12-17 (hs-2): If the rules spell one word two ways for the same field, such as "Logistics" and "logistics", the rules file is refused. A cell can be changed to only one of them, so the other rule would silently stop matching.
+- 2026-12-17 (hs-2): A bad `--as-of` is a named problem and exits 1, like a bad cell.
 
 ### Deviations
 
 - 2026-12-17 (hs-1): When HubSpot says the key lacks a scope, the message also names the scope to add. The name comes from this project, not from HubSpot's reply.
 - 2026-12-17 (hs-1): The throwaway script made four records, not three, all with ids that start with `probe-`. Testing whether an id can be used again meant making one of the three a second time. All four were deleted, and the account had no companies left.
+- 2026-12-17 (hs-2): "Each with its first letter made small" skips a first word that is all capitals, so "CIO hired on" does not become "cIO hired on".
+- 2026-12-17 (hs-2): The last line the command prints also says which day ages were counted from, because the scores now depend on it.
+- 2026-12-17 (hs-2): Existing tests that changed, all in `tests/test_score_csv.py`. (1) The tests that score yes/no columns now use `tests/fixtures/yes-no-seller`, a frozen copy of Northwind's version 1 rules and accounts, because version 2 has no yes/no columns. Their expected scores and messages are the same, and the default results name follows the folder name. (2) Every call to `read_accounts` and `score_accounts` passes the as-of date, which is now required so that the two can't count from different days. (3) The demo command test passes `--as-of 2026-12-17`. (4) The message that lists the field types now ends with "date".
 
 ### Tradeoffs
 
