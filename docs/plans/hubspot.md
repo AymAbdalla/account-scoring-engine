@@ -275,4 +275,4 @@ Tested on the owner's developer test account on 2026-12-17 (hs-1), with made-up 
 ### Open questions
 
 - 2026-12-17 (hs-1): HubSpot's page on account types says a developer test account is renewed by hand, or by an API call that uses an OAuth token from an app in the same developer account. It does not mention service keys. So a run with this key may not keep the account open past 90 days, which the No schedule decision assumes. To be safe, renew it by hand: Development > Testing > Test Accounts > Actions.
-- 2026-12-17 (hs-5): After the first real run on GitHub, the README's status line and the last box in the spec's HubSpot list need updating. Until then both say it has not happened.
+- 2026-12-17 (hs-5): After the first real run on GitHub, the README's status line and the last box in the spec's HubSpot list need updating. Until then both say it has not happened. Settled the same day: the first run was green, and both are updated.
