@@ -360,14 +360,16 @@ def score_accounts(accounts, rules):
 def safe_cell(value):
     """Stop a spreadsheet from running a cell as a formula.
 
-    A cell that starts with =, +, - or @ (or a tab or carriage return) can run
+    Text that starts with =, +, - or @ (or a tab or carriage return) can run
     as a formula when the CSV is opened in Excel or Google Sheets, so it gets a
-    leading apostrophe. Scores are never negative, so numbers are untouched.
+    leading apostrophe. A number is written as it is: it can't be a formula,
+    and a score can be below zero when a rule takes points away.
     """
-    text = "" if value is None else str(value)
-    if text and text[0] in "=+-@\t\r":
-        return "'" + text
-    return text
+    if value is None:
+        return ""
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return str(value)
 
 
 def write_scores_csv(results, path):

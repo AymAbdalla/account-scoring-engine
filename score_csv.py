@@ -58,6 +58,9 @@ def output_path(args):
     # casefold, because a Mac treats Scores.JSON and scores.json as the same file.
     if path.parent == OUTPUT_FOLDER.resolve() and path.name.casefold() == MAIN_DEMO_RESULTS:
         raise InputProblem(["{} holds the main demo's results; pick another name.".format(path)])
+    # samefile compares the files themselves, so a link or different capitals can't hide a match.
+    if path.exists() and Path(args.csv).exists() and path.samefile(args.csv):
+        raise InputProblem(["{} is the CSV being scored, and saving there would overwrite it; pick another name with --out.".format(path)])
     return path
 
 

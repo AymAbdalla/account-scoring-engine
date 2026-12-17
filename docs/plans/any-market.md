@@ -51,13 +51,14 @@ HubSpot or Salesforce as a source (slice 4 of the product plan), real signals fr
 - 2026-12-11: Row numbers in problem messages count the header as row 1, so they match the row number a spreadsheet shows.
 - 2026-12-17 (fix round 1): "Every problem listed" means all of them are printed. The earlier cut at 20 is gone.
 - 2026-12-17 (fix round 1): "No bottom tier" means the lowest tier starts above the lowest score an account can get. That score is 0, or lower when a rule takes points away.
+- 2026-12-17 (fix round 2): The apostrophe in acceptance check 5 goes on text only. A number can't be a formula, so a score of -15 is saved as -15.
 
 ### Deviations
 
 - 2026-12-11: Added one check the plan did not list: a rule's check must suit its field's type (at_least and at_most need whole_number, is_true needs yes_no). Without it a mistyped rules file crashes mid-run instead of naming the rule. Test: test_a_check_on_the_wrong_kind_of_field_is_refused.
 - 2026-12-17 (fix round 1): The rules file check goes a little past the findings. It also refuses overlapping segments, tiers listed out of order, a top segment with a size limit, a section of the wrong shape, and a bad max_reasons or no_match_reason. Each one ended in a Python error or silently picked a segment or tier.
 - 2026-12-17 (fix round 1): Three crashes next to the findings were fixed too: a repeated id when the id's type is whole_number, a CSV path that can't be opened (a folder, for example), and a results file that can't be saved.
-- 2026-12-17 (fix round 1): The tests for a blank no_match_reason, an empty country table and a failed save were seen failing, but they are in the same commit as their code, so history does not show that failing run. The other failing tests have their own commit before the fix.
+- 2026-12-17 (fix round 1, corrected in round 2): Seven test cases share commit 584bde8 with their code, so no commit before it shows them failing: a blank no_match_reason, a rule that takes points away with no tier below zero, an empty segments list, an empty tiers list, an empty country table, a file name too long to save, and a results file that can't be saved. The builder saw the first, fifth and seventh fail; the other four passed when written, because their code was already in place. The recheck ran all seven against the code at 400a263 and saw them fail. The first version of this line named only three.
 
 ### Tradeoffs
 
