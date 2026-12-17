@@ -45,9 +45,10 @@ def say(text=""):
 def output_path(args):
     """Return where to write the results. Refuses a place that can't be used, before anything is scored."""
     if args.out:
-        path = Path(args.out).resolve()
+        path = Path(args.out)
     else:
         path = OUTPUT_FOLDER / "{}-scores.csv".format(Path(args.buyer).resolve().name)
+    path = path.resolve()  # follow any link first, so the checks below see where the file would really go
     if not path.is_relative_to(OUTPUT_FOLDER.resolve()):
         raise InputProblem(["The output file must be inside the output folder ({}).".format(OUTPUT_FOLDER)])
     if path.is_dir():
@@ -117,7 +118,8 @@ def main(argv=None):
     except OSError as error:  # for example a read-only file or a full disk
         say("The results could not be saved to {} ({}).".format(out_path, error.strerror))
         return 1
-    say("Saved {} results to {} (rules version {})".format(len(results), out_path.relative_to(PROJECT_FOLDER.resolve()), rules["version"]))
+    shown = Path(OUTPUT_FOLDER.name) / out_path.relative_to(OUTPUT_FOLDER.resolve())
+    say("Saved {} results to {} (rules version {})".format(len(results), shown, rules["version"]))
     return 0
 
 

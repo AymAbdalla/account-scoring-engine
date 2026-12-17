@@ -59,6 +59,7 @@ HubSpot or Salesforce as a source (slice 4 of the product plan), real signals fr
 - 2026-12-17 (fix round 1): The rules file check goes a little past the findings. It also refuses overlapping segments, tiers listed out of order, a top segment with a size limit, a section of the wrong shape, and a bad max_reasons or no_match_reason. Each one ended in a Python error or silently picked a segment or tier.
 - 2026-12-17 (fix round 1): Three crashes next to the findings were fixed too: a repeated id when the id's type is whole_number, a CSV path that can't be opened (a folder, for example), and a results file that can't be saved.
 - 2026-12-17 (fix round 1, corrected in round 2): Seven test cases share commit 584bde8 with their code, so no commit before it shows them failing: a blank no_match_reason, a rule that takes points away with no tier below zero, an empty segments list, an empty tiers list, an empty country table, a file name too long to save, and a results file that can't be saved. The builder saw the first, fifth and seventh fail; the other four passed when written, because their code was already in place. The recheck ran all seven against the code at 400a263 and saw them fail. The first version of this line named only three.
+- 2026-12-17 (fix round 3): Next to the finding about the default results path, one more crash was fixed: when `output/` is itself a link to another folder, `--out` saved the file and then ended in a Python error. The results now go to the linked folder, with or without `--out`.
 
 ### Tradeoffs
 
