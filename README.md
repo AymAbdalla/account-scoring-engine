@@ -46,6 +46,22 @@ To write the scores into a Salesforce Developer org as well:
 10. Give each person who should see the dashboards the `Scoring_Viewer` permission set. It lets them read the ten scoring fields and open the Account Scoring app, and nothing else.
 11. In Salesforce, open the App Launcher and pick **Account Scoring**. Home shows My Accounts; the team dashboard is under Dashboards. Press **Refresh** after a run: a dashboard shows the numbers from its last refresh.
 
+## Score any CSV for any buyer
+
+The sample demo above is one buyer's rules on one generated list. `score_csv.py` scores any list of accounts (a CRM export, a spreadsheet, a public list saved as CSV) against any buyer's rules, with no code change:
+
+```
+python score_csv.py --buyer buyers/northwind-demo --csv buyers/northwind-demo/accounts.csv
+```
+
+It prints the tier counts, the top 10 accounts with every reason, and the accounts that need review, then saves every result in ranking order to `output/northwind-demo-scores.csv`. Northwind Ops is a made-up buyer that sells workflow software to operations teams; its rules and 20 sample accounts are in `buyers/northwind-demo/`.
+
+- **A new buyer is a new folder.** Copy `buyers/northwind-demo/`, change the rules in its `weights.yaml`, and list the type of every field the rules read under `fields` (`whole_number`, `yes_no` or `text`). If the CSV's headers differ from the field names, say which header holds which field under `columns`.
+- **Same engine, same meaning.** Segments, every reason, tiers and Needs review work exactly as in the sample demo. There is no territory check here, because an exported list has no BDR roster.
+- **Bad input stops it before anything is written.** A cell that isn't its type ("four" for a number, "maybe" for yes or no), a number below zero, a missing or repeated id, or two columns for the same field ends the run with every problem listed by row, column and value. So does a mistake in the rules file, such as a rule with no points or a gap between two segments. Save the CSV as UTF-8.
+- **Missing data is shown, not guessed.** An empty cell means unknown, never no. If a field has no column at all, for example because its header is misspelled, the run carries on and names the field and the headers it looked for.
+- **Safe to open in a spreadsheet.** Text that starts with `=`, `+`, `-` or `@` is written with a leading apostrophe, so Excel or Google Sheets won't run it as a formula. Output only goes inside `output/`, and never over the CSV being scored or `output/scores.json`, the sample demo's results.
+
 ## Running it on GitHub
 
 Two workflow files in `.github/workflows/` tell GitHub what to run:
