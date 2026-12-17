@@ -70,6 +70,10 @@ It prints the tier counts, the top 10 accounts with every reason and why to reac
 
 One command scores a list and writes the results to HubSpot companies. The sample is 250 made-up accounts for Northwind Ops, made by a script that counts every date back from today, so the demo never goes stale: the companies, scores and tiers are the same on any day (A 31, B 83, C 76, D 55, needs review 5).
 
+![The HubSpot companies list sorted by score: 21 Tier A companies, from Wilson-Jones at 100 down to 75, each with its segment and a why-now line such as "Raised funding, reported 2026-08-30. Also: hiring surge, reported 2026-11-23; new operations leader, reported 2026-05-01; last engaged on 2026-11-20."](docs/hubspot-companies.png)
+
+_The 250 sample companies in a HubSpot developer test account, highest score first. Picture taken on December 17, 2026._
+
 1. In HubSpot, make a free developer test account and open it. The program refuses any other kind of account.
 2. There, make a service key (Development > Keys > Service keys) with four scopes: `crm.objects.companies.read`, `crm.objects.companies.write`, `crm.schemas.companies.read` and `crm.schemas.companies.write`.
 3. Put the key in `.env` as `HUBSPOT_SERVICE_KEY` (see `.env.example`).
