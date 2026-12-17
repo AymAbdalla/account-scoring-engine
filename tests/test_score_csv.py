@@ -572,3 +572,29 @@ def test_the_default_results_name_does_not_overwrite_the_csv_being_scored(stand_
     assert score_csv.main(["--buyer", str(DEMO), "--csv", str(source)]) == 1
     assert "is the CSV being scored" in capsys.readouterr().out
     assert source.read_text(encoding="utf-8") == HEADER + GOOD_ROW
+
+
+# Fix round 3: the recheck of b8052de.
+
+def test_the_default_results_name_cannot_lead_outside_the_output_folder(stand_in_output, tmp_path, capsys):
+    # A link inside output/ with the default name, pointing at a file outside it.
+    outside = tmp_path / "outside.csv"
+    outside.write_text("not ours to replace", encoding="utf-8")
+    (stand_in_output / "northwind-demo-scores.csv").symlink_to(outside)
+    assert score_csv.main(["--buyer", str(DEMO), "--csv", str(DEMO / "accounts.csv")]) == 1
+    assert "must be inside the output folder" in capsys.readouterr().out
+    assert outside.read_text(encoding="utf-8") == "not ours to replace"
+
+
+@pytest.mark.parametrize("extra", [[], ["--out", "{output}/named.csv"]])
+def test_an_output_folder_that_is_itself_a_link_works(stand_in_output, tmp_path, capsys, extra):
+    # Someone may keep output/ on another disk and link to it. That is their own choice of folder.
+    stand_in_output.rmdir()
+    real_folder = tmp_path.parent / (tmp_path.name + "-another-disk")
+    real_folder.mkdir()
+    stand_in_output.symlink_to(real_folder)
+    extra = [part.format(output=stand_in_output) for part in extra]
+    name = "named.csv" if extra else "northwind-demo-scores.csv"
+    assert score_csv.main(["--buyer", str(DEMO), "--csv", str(DEMO / "accounts.csv")] + extra) == 0
+    assert "Saved 20 results to output/{} ".format(name) in capsys.readouterr().out
+    assert (real_folder / name).is_file()
