@@ -1,0 +1,51 @@
+# Placeholder, so the tests in tests/test_contractor_demo.py can run and be
+# seen failing. The real rules replace this file in the next commit.
+version: 0
+id_field: id
+name_field: name
+fields:
+  id: text
+  name: text
+  trade: text
+  employees: whole_number
+  hq_state: text
+  review_count: whole_number
+  review_growth_pct: whole_number
+  hiring_post: date
+  new_location: date
+  franchise_change: date
+  software: text
+columns:
+  Account ID: id
+  Company: name
+  Trade: trade
+  Employees: employees
+  HQ State: hq_state
+  Reviews: review_count
+  Review growth %: review_growth_pct
+  Job posting: hiring_post
+  New location opened: new_location
+  Franchise or location change: franchise_change
+  Software in use: software
+segment_field: employees
+segments:
+  - name: Placeholder
+    min: 1
+    max: null
+region_field: hq_state
+regions:
+  - Placeholder
+countries_by_region:
+  Placeholder:
+    - Nowhere
+rules:
+  - field: trade
+    check: in_list
+    value: [placeholder]
+    points: 1
+    reason: Placeholder
+tiers:
+  - name: Z
+    min_score: 0
+max_reasons: 1
+no_match_reason: Placeholder
