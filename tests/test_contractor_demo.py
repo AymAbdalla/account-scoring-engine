@@ -3,21 +3,33 @@
 Gablewright is a made-up seller of a CRM for roofing, window and siding
 contractors. Its rules are in buyers/contractor-demo/weights.yaml.
 
-Every number here comes from the plan, not from the rules file: trade 25,
-review growth 15, job posting 15, new location 15, review volume 10, franchise
-or location change 10, competitor software 10; tiers A 75, B 55, C 35, D 0.
-Ages are counted from 2026-12-19, so 90 days ago is 2026-09-20 and 365 days ago
-is 2025-12-19.
+Every number here comes from the plan, not from the rules file or the script
+that makes the sample: trade 25, review growth 15, job posting 15, new location
+15, review volume 10, franchise or location change 10, competitor software 10;
+tiers A 75, B 55, C 35, D 0. Ages are counted from 2026-12-19, so 90 days ago
+is 2026-09-20 and 365 days ago is 2025-12-19.
+
+The first half scores small lists written inside each test. The second half
+checks the saved sample, buyers/contractor-demo/accounts.csv: 250 made-up
+contractors, 23 of them placed by hand so every case can be checked.
 """
 import csv
+import importlib.util
+import re
 from datetime import date
 from pathlib import Path
 
 import pytest
 
+import score_csv
 from scoring.csv_input import load_buyer, read_accounts, score_accounts
 
 DEMO = Path(__file__).resolve().parent.parent / "buyers" / "contractor-demo"
+SAMPLE = DEMO / "accounts.csv"
+# The folder name has a hyphen, so Python can't import the script by name.
+spec = importlib.util.spec_from_file_location("make_contractor_accounts", DEMO / "make_accounts.py")
+maker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(maker)
 AS_OF = date(2026, 12, 19)
 HEADERS = [
     "Account ID", "Company", "Trade", "Employees", "HQ State", "Reviews", "Review growth %", "Job posting",
@@ -269,3 +281,242 @@ def test_a_state_outside_the_table_is_scored_with_no_region(tmp_path):
     assert result["score"] == 100
     assert result["tier"] == "A"
     assert result["note"] == ""
+
+
+# ---- The saved sample: buyers/contractor-demo/accounts.csv ----
+
+
+def sample_rows():
+    """The saved sample as it is written: {id: {header: cell}}, every cell text."""
+    with open(SAMPLE, newline="", encoding="utf-8") as accounts_file:
+        return {row["Account ID"]: row for row in csv.DictReader(accounts_file)}
+
+
+def sample_results():
+    """The saved sample scored by the engine: {id: result}."""
+    rules = load_buyer(DEMO)
+    accounts, missing = read_accounts(SAMPLE, rules, AS_OF)
+    assert missing == []
+    return {result["id"]: result for result in score_accounts(accounts, rules, AS_OF)}
+
+
+def fake(number):
+    return "FAKE-CTR-{:04d}".format(number)
+
+
+def test_the_sample_has_250_contractors_numbered_in_order_with_their_own_names():
+    rows = sample_rows()
+    assert list(rows) == [fake(number) for number in range(1, 251)]
+    assert len({row["Company"] for row in rows.values()}) == 250
+
+
+def test_the_saved_file_is_exactly_what_the_script_makes(tmp_path):
+    # Nobody edited the data by hand, and the script gives the same answer every time.
+    maker.write_accounts(tmp_path / "one.csv")
+    maker.write_accounts(tmp_path / "two.csv")
+    assert (tmp_path / "one.csv").read_bytes() == (tmp_path / "two.csv").read_bytes()
+    assert (tmp_path / "one.csv").read_bytes() == SAMPLE.read_bytes()
+
+
+def test_the_header_row_is_exactly_the_13_agreed_columns():
+    # So there is no column for a person, a phone number, an email or a street address.
+    with open(SAMPLE, newline="", encoding="utf-8") as accounts_file:
+        assert next(csv.reader(accounts_file)) == HEADERS
+
+
+def test_every_row_carries_the_three_made_up_marks():
+    rows = sample_rows()
+    assert len(rows) == 250
+    for account_id, row in rows.items():
+        assert re.fullmatch(r"FAKE-CTR-[0-9]{4}", account_id), account_id
+        assert re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*\.example", row["Website"]), account_id
+        assert row["Data"] == "Made up", account_id
+    assert len({row["Website"] for row in rows.values()}) == 250
+
+
+def test_the_website_is_the_company_name_as_a_web_address():
+    # Small letters, a hyphen between words, "and" for "&", then .example.
+    for account_id, row in sample_rows().items():
+        words = row["Company"].lower().replace("&", "and").split()
+        assert row["Website"] == "-".join(words) + ".example", account_id
+
+
+def test_no_cell_holds_an_email_address_or_a_phone_number():
+    rows = sample_rows()
+    assert len(rows) == 250
+    for account_id, row in rows.items():
+        for header, cell in row.items():
+            assert "@" not in cell, (account_id, header)
+            assert not re.search(r"[0-9]{3}[-. )][0-9]{3}[-. ][0-9]{4}", cell), (account_id, header)
+
+
+def test_software_is_one_of_the_four_categories_or_empty():
+    found = {row["Software in use"] for row in sample_rows().values()}
+    assert found == {"contractor CRM", "field service app", "general CRM", "spreadsheets", ""}
+
+
+def test_every_trade_appears_and_the_core_trades_are_the_majority():
+    trades = [row["Trade"] for row in sample_rows().values()]
+    assert set(trades) == {"roofing", "windows", "siding", "hvac", "plumbing", "landscaping"}
+    assert sum(1 for trade in trades if trade in ("roofing", "windows", "siding")) > 125
+
+
+SCORED_CELLS = [
+    "Trade", "Employees", "HQ State", "Reviews", "Review growth %", "Job posting",
+    "New location opened", "Franchise or location change", "Software in use",
+]
+
+
+@pytest.mark.parametrize(
+    "on_the_limit, just_past, column, on_cell, past_cell, points, reason",
+    [
+        (1, 2, "Reviews", "150", "149", 10, "150 or more online reviews"),
+        (3, 4, "Review growth %", "25", "24", 15, "Reviews grew 25% or more in 12 months"),
+        (5, 6, "Job posting", "2026-09-20", "2026-09-19", 15, "Job posting in the last 90 days"),
+        (7, 8, "New location opened", "2025-12-19", "2025-12-18", 15, "Opened a new location in the last 12 months"),
+        (9, 10, "Franchise or location change", "2025-12-19", "2025-12-18", 10,
+         "Franchise or location change in the last 12 months"),
+    ],
+)
+def test_each_edge_pair_sits_on_its_limit_and_just_past_it(on_the_limit, just_past, column, on_cell, past_cell, points, reason):
+    rows, results = sample_rows(), sample_results()
+    on_row, past_row = rows[fake(on_the_limit)], rows[fake(just_past)]
+    assert on_row[column] == on_cell
+    assert past_row[column] == past_cell
+    # The two are twins: every other cell the engine reads is the same.
+    assert [on_row[cell] for cell in SCORED_CELLS if cell != column] == [past_row[cell] for cell in SCORED_CELLS if cell != column]
+    on_result, past_result = results[fake(on_the_limit)], results[fake(just_past)]
+    assert reason in on_result["reasons"]
+    assert reason not in past_result["reasons"]
+    assert on_result["score"] - past_result["score"] == points
+
+
+def test_account_11_matches_everything_and_scores_100():
+    row, result = sample_rows()[fake(11)], sample_results()[fake(11)]
+    assert [row[cell] for cell in SCORED_CELLS if cell not in ("Employees", "HQ State")] == [
+        "roofing", "320", "40", "2026-12-09", "2026-11-09", "2026-09-10", "contractor CRM",
+    ]
+    assert result["score"] == 100
+    assert result["tier"] == "A"
+    assert len(result["reasons"]) == 7
+    assert result["why_now"] == (
+        "Job posting, reported 2026-12-09. Also: opened a new location, reported 2026-11-09; "
+        "franchise or location change, reported 2026-09-10."
+    )
+
+
+def test_account_12_matches_nothing_and_scores_zero():
+    row, result = sample_rows()[fake(12)], sample_results()[fake(12)]
+    assert [row[cell] for cell in SCORED_CELLS if cell not in ("Employees", "HQ State")] == [
+        "landscaping", "40", "5", "2025-08-06", "2025-08-06", "2025-08-06", "spreadsheets",
+    ]
+    assert result["score"] == 0
+    assert result["tier"] == "D"
+    assert result["reasons"] == ["No rules matched"]
+    assert result["why_now"] == "No trigger yet."
+    assert result["unknown"] == []
+
+
+def test_account_13_is_a_roofer_with_every_signal_unknown():
+    row, result = sample_rows()[fake(13)], sample_results()[fake(13)]
+    assert [row[cell] for cell in SCORED_CELLS if cell not in ("Employees", "HQ State")] == ["roofing", "", "", "", "", "", ""]
+    assert result["score"] == 25
+    assert result["tier"] == "D"
+    assert result["unknown"] == [
+        "review_growth_pct", "hiring_post", "new_location", "review_count", "franchise_change", "software",
+    ]
+
+
+ALASKA_IDS = [fake(number) for number in (50, 100, 150, 200, 250)]
+TOO_SMALL_IDS = [fake(number) for number in (25, 125, 225)]
+NO_COUNT_IDS = [fake(number) for number in (75, 175)]
+
+
+def test_five_accounts_in_alaska_are_scored_with_no_region():
+    rows, results = sample_rows(), sample_results()
+    assert sorted(account_id for account_id, row in rows.items() if row["HQ State"] not in REGION_OF_STATE) == ALASKA_IDS
+    for account_id in ALASKA_IDS:
+        assert rows[account_id]["HQ State"] == "Alaska"
+        assert results[account_id]["region"] is None
+        assert results[account_id]["score"] is not None
+    assert sum(1 for result in results.values() if result["region"] is None) == 5
+
+
+def test_five_accounts_need_review_three_too_small_and_two_with_no_count():
+    rows, results = sample_rows(), sample_results()
+    not_scored = sorted(account_id for account_id, result in results.items() if result["score"] is None)
+    assert not_scored == sorted(TOO_SMALL_IDS + NO_COUNT_IDS)
+    for account_id in TOO_SMALL_IDS:
+        assert 0 < int(rows[account_id]["Employees"]) < 10
+        assert results[account_id]["note"].endswith("is below the smallest segment, Small crew (10 to 24).")
+    for account_id in NO_COUNT_IDS:
+        assert rows[account_id]["Employees"] == ""
+        assert results[account_id]["note"] == "Needs review: no employee count."
+    assert all(int(row["Employees"]) >= 10 for account_id, row in rows.items() if account_id not in not_scored)
+
+
+def test_every_tier_and_each_trigger_text_appears():
+    results = sample_results().values()
+    assert {result["tier"] for result in results} == {"A", "B", "C", "D", None}
+    lines = [result["why_now"] for result in results]
+    for first_words in ["Job posting, reported", "Opened a new location, reported", "Franchise or location change, reported"]:
+        assert any(line.startswith(first_words) for line in lines), first_words
+    assert "No trigger yet." in lines
+
+
+def worked_out_by_hand(row):
+    """One account's score and reasons from its raw cells, using the points in the plan.
+
+    The seven rules are written out again here on purpose, in the order of the
+    plan's table, so this does not read the rules file or call the engine.
+    """
+    def days_old(cell):
+        return (AS_OF - date.fromisoformat(cell)).days
+
+    earned = []
+    if row["Trade"] in ("roofing", "windows", "siding"):
+        earned.append((25, "Core trade: roofing, windows or siding"))
+    if row["Review growth %"] and int(row["Review growth %"]) >= 25:
+        earned.append((15, "Reviews grew 25% or more in 12 months"))
+    if row["Job posting"] and days_old(row["Job posting"]) <= 90:
+        earned.append((15, "Job posting in the last 90 days"))
+    if row["New location opened"] and days_old(row["New location opened"]) <= 365:
+        earned.append((15, "Opened a new location in the last 12 months"))
+    if row["Reviews"] and int(row["Reviews"]) >= 150:
+        earned.append((10, "150 or more online reviews"))
+    if row["Franchise or location change"] and days_old(row["Franchise or location change"]) <= 365:
+        earned.append((10, "Franchise or location change in the last 12 months"))
+    if row["Software in use"] in ("contractor CRM", "field service app"):
+        earned.append((10, "Uses competitor software"))
+    score = sum(points for points, _ in earned)
+    tier = "A" if score >= 75 else "B" if score >= 55 else "C" if score >= 35 else "D"
+    return score, tier, [reason for _, reason in earned] or ["No rules matched"]
+
+
+def test_every_score_tier_and_reason_can_be_worked_out_again_from_the_raw_cells():
+    rows, results = sample_rows(), sample_results()
+    checked = 0
+    for account_id, row in rows.items():
+        result = results[account_id]
+        if account_id in TOO_SMALL_IDS + NO_COUNT_IDS:
+            assert (result["score"], result["tier"], result["reasons"]) == (None, None, [])
+            continue
+        assert (result["score"], result["tier"], result["reasons"]) == worked_out_by_hand(row), account_id
+        checked += 1
+    assert checked == 245
+
+
+def test_the_command_scores_the_sample_end_to_end(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(score_csv, "OUTPUT_FOLDER", tmp_path / "output")  # the command only saves inside its output folder
+    assert score_csv.main(["--buyer", str(DEMO), "--csv", str(SAMPLE), "--as-of", "2026-12-19"]) == 0
+    printed = capsys.readouterr().out
+    counts = re.search(r"Scored 250 accounts: A ([0-9]+), B ([0-9]+), C ([0-9]+), D ([0-9]+), needs review 5\n", printed)
+    assert counts, printed[:200]
+    assert all(int(count) > 0 for count in counts.groups())
+    assert sum(int(count) for count in counts.groups()) == 245
+    assert "Saved 250 results to output/contractor-demo-scores.csv (rules version 1, as of 2026-12-19)" in printed
+    with open(tmp_path / "output" / "contractor-demo-scores.csv", newline="", encoding="utf-8") as scores_file:
+        saved = list(csv.DictReader(scores_file))
+    assert len(saved) == 250
+    assert (saved[0]["rank"], saved[0]["score"], saved[0]["tier"]) == ("1", "100", "A")
+    assert [row["score"] for row in saved[-5:]] == [""] * 5  # the five that need review come last
