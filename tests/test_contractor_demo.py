@@ -520,3 +520,27 @@ def test_the_command_scores_the_sample_end_to_end(tmp_path, monkeypatch, capsys)
     assert len(saved) == 250
     assert (saved[0]["rank"], saved[0]["score"], saved[0]["tier"]) == ("1", "100", "A")
     assert [row["score"] for row in saved[-5:]] == [""] * 5  # the five that need review come last
+
+
+# ---- The README ----
+
+README = DEMO.parent.parent / "README.md"
+
+
+def test_the_readme_gives_the_command_and_the_tier_counts_of_a_real_run():
+    readme = README.read_text(encoding="utf-8")
+    # The command the end-to-end test above runs, word for word.
+    assert "python score_csv.py --buyer buyers/contractor-demo --csv buyers/contractor-demo/accounts.csv --as-of 2026-12-19" in readme
+    tiers = [result["tier"] for result in sample_results().values()]
+    counts = "A {}, B {}, C {}, D {}, needs review {}".format(*(tiers.count(tier) for tier in ["A", "B", "C", "D", None]))
+    assert counts in readme
+
+
+def test_the_readme_gives_the_points_of_all_seven_rules():
+    # Each row of the README's table, as the plan has it: signal, then points.
+    readme = README.read_text(encoding="utf-8")
+    for signal, points in [
+        ("Trade", 25), ("Review growth", 15), ("Hiring", 15), ("New location", 15),
+        ("Review volume", 10), ("Franchise or location change", 10), ("Competitor software", 10),
+    ]:
+        assert re.search(r"^\| {} \|.*\| {} \|$".format(re.escape(signal), points), readme, re.MULTILINE), signal
