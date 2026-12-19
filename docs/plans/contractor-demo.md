@@ -148,16 +148,27 @@ Approving this plan authorizes building ct-1 to ct-3 on the branch `contractor-s
 
 - 2026-12-19: An edge pair is built as twins. The second account copies every cell the engine reads from the first and differs only in the cell on the limit, so the two scores differ by exactly that rule's points. The plan says only "one exactly on a rule's limit, one just past it"; twins make the pair easier to explain.
 - 2026-12-19: "Every trade appears" is tested together with "more than half of the 250 are roofing, windows or siding", because the plan calls the other three trades poor fits, not the bulk of the list.
+- 2026-12-19 (after a helper review): "All 250 agree with the engine" in ct-2 check 4 is read as: the 245 scored accounts agree on score, tier and reasons, and the 5 that need review are checked to have no score. The README says 245.
 
 ### Deviations
+
+- 2026-12-19: The plan says the script uses Python's own library only. It also reads the size bands, the states and every limit from `weights.yaml` through the engine's own loader, so it needs PyYAML, which the project already installs. It does not use Faker.
 
 - 2026-12-19: ct-2 has two tests the plan did not list: the Website is the company name as a web address (small letters, a hyphen between words, "and" for "&"), and no cell holds an "@" or something shaped like a phone number. They back the plan's lines that every row is marked as made up and that no column holds contact details.
 - 2026-12-19: ct-3 changes one README sentence outside the new part. "Names come from a fake-data library" now adds "or for the contractor demo from a list of invented words", because the sentence would otherwise be wrong for this sample.
 - 2026-12-19: ct-3 has one more README test than the plan lists: the README's table must give the plan's points for all seven rules, and the README's command must be the one the end-to-end test runs.
+- 2026-12-19 (after a helper review): Each of the 250 invented words was looked up on the web. One, Wobblesprout, is the name of a small computer game written as two words. The script now swaps it for Quagglebobbin, which was looked up too. One row of the saved file changed, FAKE-CTR-0209. A test keeps the word out.
+- 2026-12-19 (after a helper review): More tests than the plan lists. The README's table must give each rule's limit as well as its points, the README's quoted why-now line must be account 11's real one, the README must say the dates are fixed and give the real Tier A count for June 10, 2027, the Changelog must name the demo, ten digits in a row count as a phone number, and the 10-point trigger stays last in the why-now line even when it is the newest. Each one closes a change the review made that no test noticed.
+- 2026-12-19 (after a helper review): Four README sentences were corrected. The tier counts are the first line printed, not the last. A new market needs a new rules file, not "nothing else". The sample is like the main one in its fixed seed and saved file, not in every way. And the note on fixed dates now says what happens with no `--as-of` and with an earlier day.
 
 ### Tradeoffs
+
+- 2026-12-19 (after a helper review): The word found in real use is swapped after the draw, not taken out of the word-part lists, so the other 249 names stay exactly as they were when they were looked up.
 
 - 2026-12-19: The saved CSV ends each line with a plain line break, not the two-character one Python's CSV writer uses by default, so the file is the same bytes on every computer and git never rewrites it.
 - 2026-12-19: Names come from 25 first parts and 20 second parts (500 invented words for 250 accounts), a little silly on purpose: a word such as "Fizzlepickle" is harder to take for a real business than a plain one.
 
 ### Open questions
+
+- 2026-12-19: The web search also met "Fuddle-Moss", a made-up plant on a hobby world-building site, which is close to the invented word Fuddlemoss (FAKE-CTR-0190). It is not a business or a product, so the word stays. The owner can ask for a swap.
+- 2026-12-19: One web search per word can miss a business that is not on the web, and Gablewright was not looked up in a trademark register. A search is not proof.

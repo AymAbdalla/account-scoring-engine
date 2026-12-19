@@ -3,12 +3,14 @@
 Gablewright, the seller, is made up, and so is every contractor. So nobody
 takes a row for a real business, every row carries three marks:
   - its id starts with FAKE-CTR-;
-  - its Website ends in .example, a web ending kept for examples, so it can
-    never be a real site;
+  - its Website ends in .example, a web ending kept for examples (the
+    internet standard RFC 2606 reserves it), so it can never be a real site;
   - its Data column says "Made up".
 The names are built from the two lists of invented word parts below, not from
-surnames or a fake-data library. No column holds a person, a phone number, an
-email or a street address.
+surnames or a fake-data library. Each of the 250 words was looked up on the web
+on 2026-12-19; the one found in real use is swapped for another (see
+WORDS_IN_REAL_USE). No column holds a person, a phone number, an email or a
+street address.
 
 Every date is counted back from AS_OF, a fixed day, and the seed below fixes
 the "random" choices. So this script writes exactly the same file every time
@@ -65,6 +67,10 @@ SECOND_PARTS = [
     "wick", "nook", "quill", "whistle", "sprout", "doodle", "puddle", "wink", "plume", "twig",
     "button", "feather", "pickle", "mitten", "tuft", "thistle", "moss", "fern", "bobbin", "clover",
 ]
+# A web search found this invented word already in use for something real, so
+# the account that drew it gets the word on the right instead. That word was
+# looked up too, and it is not one of the 250 the seed draws.
+WORDS_IN_REAL_USE = {"Wobblesprout": "Quagglebobbin"}
 # What follows the invented word in a name, by trade.
 TRADE_WORDS = {
     "roofing": ["Roofing", "Roofing Co", "Roof Works"],
@@ -155,6 +161,7 @@ def make_accounts():
     choose = random.Random(SEED)
     every_word = [first + second for first in FIRST_PARTS for second in SECOND_PARTS]
     words = choose.sample(every_word, NUMBER_OF_ACCOUNTS)  # no word is used twice
+    words = [WORDS_IN_REAL_USE.get(word, word) for word in words]
 
     accounts = []
     for number in range(1, NUMBER_OF_ACCOUNTS + 1):
