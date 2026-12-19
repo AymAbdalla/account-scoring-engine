@@ -152,6 +152,8 @@ Approving this plan authorizes building ct-1 to ct-3 on the branch `contractor-s
 ### Deviations
 
 - 2026-12-19: ct-2 has two tests the plan did not list: the Website is the company name as a web address (small letters, a hyphen between words, "and" for "&"), and no cell holds an "@" or something shaped like a phone number. They back the plan's lines that every row is marked as made up and that no column holds contact details.
+- 2026-12-19: ct-3 changes one README sentence outside the new part. "Names come from a fake-data library" now adds "or for the contractor demo from a list of invented words", because the sentence would otherwise be wrong for this sample.
+- 2026-12-19: ct-3 has one more README test than the plan lists: the README's table must give the plan's points for all seven rules, and the README's command must be the one the end-to-end test runs.
 
 ### Tradeoffs
 

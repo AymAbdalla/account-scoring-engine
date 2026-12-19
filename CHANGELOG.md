@@ -24,6 +24,10 @@ Why now
 - Northwind Ops has rules version 2: its four signals are dates instead of yes/no and a number of days. The 20 accounts keep the same scores, tiers and reasons.
 - Capitals no longer matter when a cell is compared with a list in the rules, so "LOGISTICS" matches "logistics".
 
+A second market: contractors
+- `buyers/contractor-demo/` holds the rules of a second made-up seller, Gablewright, which sells a CRM to roofing, window and siding contractors. Seven rules read trade, review volume, review growth, hiring, new locations, franchise or location changes, and competitor software. No engine file changed.
+- 250 made-up contractors come with it, written by `buyers/contractor-demo/make_accounts.py`, which gives the same file every time. Every record is marked as made up: a `FAKE-CTR-` id, a website ending in `.example`, a Data column that says "Made up", and an invented name. 23 accounts are placed by hand so each rule's limit and each special case can be checked.
+
 HubSpot
 - `write_hubspot.py` scores a list and writes it to HubSpot companies: score, tier, segment, region, every reason, the why-now line, a review note and the time. It checks every record first, writes 100 at a time, reads each 100 back and compares every field, and stops at the first failure with true counts.
 - `setup_hubspot.py` creates the property group and nine properties, and `check_hubspot.py` checks them without changing anything. All three refuse any account that is not a HubSpot developer test account.
