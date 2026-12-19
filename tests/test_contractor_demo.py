@@ -186,10 +186,11 @@ def test_a_contractor_matching_all_seven_rules_scores_100(tmp_path):
 
 
 def test_the_why_now_line_names_all_three_triggers_newest_15_pointer_first(tmp_path):
-    job_newer, location_newer = score_rows(
+    job_newer, location_newer, change_newest = score_rows(
         tmp_path,
         ALL_SEVEN,
         {**ALL_SEVEN, "Job posting": "2026-11-09", "New location opened": "2026-12-09"},
+        {**ALL_SEVEN, "Franchise or location change": "2026-12-15"},
     )
     assert job_newer["why_now"] == (
         "Job posting, reported 2026-12-09. Also: opened a new location, reported 2026-11-09; "
@@ -198,6 +199,11 @@ def test_the_why_now_line_names_all_three_triggers_newest_15_pointer_first(tmp_p
     assert location_newer["why_now"] == (
         "Opened a new location, reported 2026-12-09. Also: job posting, reported 2026-11-09; "
         "franchise or location change, reported 2026-09-10."
+    )
+    # Points come before dates: the 10-point trigger stays last even when it is the newest of the three.
+    assert change_newest["why_now"] == (
+        "Job posting, reported 2026-12-09. Also: opened a new location, reported 2026-11-09; "
+        "franchise or location change, reported 2026-12-15."
     )
 
 
@@ -347,7 +353,19 @@ def test_no_cell_holds_an_email_address_or_a_phone_number():
     for account_id, row in rows.items():
         for header, cell in row.items():
             assert "@" not in cell, (account_id, header)
-            assert not re.search(r"[0-9]{3}[-. )][0-9]{3}[-. ][0-9]{4}", cell), (account_id, header)
+            # A phone number written with marks (555-123-4567) or as ten digits in a row.
+            assert not re.search(r"[0-9]{3}[-. )][0-9]{3}[-. ][0-9]{4}|[0-9]{10}", cell), (account_id, header)
+
+
+# Invented words that a web search on 2026-12-19 found already in use for something real.
+WORDS_IN_REAL_USE = ["Wobblesprout"]
+
+
+def test_no_company_uses_a_word_found_in_real_use():
+    names = [row["Company"] for row in sample_rows().values()]
+    assert len(names) == 250
+    for word in WORDS_IN_REAL_USE:
+        assert not any(name.split()[0] == word for name in names), word
 
 
 def test_software_is_one_of_the_four_categories_or_empty():
@@ -536,11 +554,42 @@ def test_the_readme_gives_the_command_and_the_tier_counts_of_a_real_run():
     assert counts in readme
 
 
-def test_the_readme_gives_the_points_of_all_seven_rules():
-    # Each row of the README's table, as the plan has it: signal, then points.
+def test_the_readme_gives_the_limit_and_the_points_of_all_seven_rules():
+    # Each row of the README's table, as the plan has it: the signal, the words that give its limit, the points.
     readme = README.read_text(encoding="utf-8")
-    for signal, points in [
-        ("Trade", 25), ("Review growth", 15), ("Hiring", 15), ("New location", 15),
-        ("Review volume", 10), ("Franchise or location change", 10), ("Competitor software", 10),
+    for signal, limit_words, points in [
+        ("Trade", ["roofing, windows or siding"], 25),
+        ("Review growth", ["25% or more", "12 months"], 15),
+        ("Hiring", ["job posting", "last 90 days"], 15),
+        ("New location", ["last 12 months"], 15),
+        ("Review volume", ["150 or more"], 10),
+        ("Franchise or location change", ["franchise", "owner", "moved or merged", "last 12 months"], 10),
+        ("Competitor software", ["contractor CRM", "field service app"], 10),
     ]:
-        assert re.search(r"^\| {} \|.*\| {} \|$".format(re.escape(signal), points), readme, re.MULTILINE), signal
+        row = re.search(r"^\| {} \| (.*) \| {} \|$".format(re.escape(signal), points), readme, re.MULTILINE)
+        assert row, signal
+        for words in limit_words:
+            assert words in row.group(1), (signal, words)
+
+
+def test_the_readme_quotes_the_top_account_s_real_why_now_line():
+    readme = README.read_text(encoding="utf-8")
+    assert '"{}"'.format(sample_results()[fake(11)]["why_now"]) in readme
+
+
+def test_the_readme_says_the_dates_are_fixed_and_what_a_later_day_does():
+    readme = README.read_text(encoding="utf-8")
+    assert "Every date is counted back from December 19, 2026" in readme
+    # Scored as of a later day the triggers age. The README gives the real count for June 10, 2027.
+    rules = load_buyer(DEMO)
+    later = date(2027, 6, 10)
+    accounts, _ = read_accounts(SAMPLE, rules, later)
+    tier_a = sum(1 for result in score_accounts(accounts, rules, later) if result["tier"] == "A")
+    assert 0 < tier_a < 23
+    assert "counted from June 10, 2027, {} accounts reach Tier A, not 23".format(tier_a) in readme
+
+
+def test_the_changelog_names_the_contractor_demo():
+    changelog = (README.parent / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "A second market: contractors" in changelog
+    assert "buyers/contractor-demo/" in changelog
