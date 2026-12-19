@@ -146,8 +146,16 @@ Approving this plan authorizes building ct-1 to ct-3 on the branch `contractor-s
 
 ### Interpretations
 
+- 2026-12-19: An edge pair is built as twins. The second account copies every cell the engine reads from the first and differs only in the cell on the limit, so the two scores differ by exactly that rule's points. The plan says only "one exactly on a rule's limit, one just past it"; twins make the pair easier to explain.
+- 2026-12-19: "Every trade appears" is tested together with "more than half of the 250 are roofing, windows or siding", because the plan calls the other three trades poor fits, not the bulk of the list.
+
 ### Deviations
 
+- 2026-12-19: ct-2 has two tests the plan did not list: the Website is the company name as a web address (small letters, a hyphen between words, "and" for "&"), and no cell holds an "@" or something shaped like a phone number. They back the plan's lines that every row is marked as made up and that no column holds contact details.
+
 ### Tradeoffs
+
+- 2026-12-19: The saved CSV ends each line with a plain line break, not the two-character one Python's CSV writer uses by default, so the file is the same bytes on every computer and git never rewrites it.
+- 2026-12-19: Names come from 25 first parts and 20 second parts (500 invented words for 250 accounts), a little silly on purpose: a word such as "Fizzlepickle" is harder to take for a real business than a plain one.
 
 ### Open questions
