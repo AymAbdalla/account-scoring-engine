@@ -1,0 +1,251 @@
+Account ID,Company,Trade,Employees,HQ State,Reviews,Review growth %,Job posting,New location opened,Franchise or location change,Software in use,Website,Data
+FAKE-CTR-0001,Razzlewink Window Co,windows,51,Michigan,150,11,2026-10-20,2025-11-21,2026-01-22,contractor CRM,razzlewink-window-co.example,Made up
+FAKE-CTR-0002,Thimblefern Window Co,windows,51,Michigan,149,11,2026-10-20,2025-11-21,2026-01-22,contractor CRM,thimblefern-window-co.example,Made up
+FAKE-CTR-0003,Brindlepickle Roof Works,roofing,73,Minnesota,647,25,2026-06-27,,2025-08-05,,brindlepickle-roof-works.example,Made up
+FAKE-CTR-0004,Snuffleclover Roofing Co,roofing,73,Minnesota,647,24,2026-06-27,,2025-08-05,,snuffleclover-roofing-co.example,Made up
+FAKE-CTR-0005,Whifflewick Roofing,roofing,330,Massachusetts,22,21,2026-09-20,,2025-08-14,spreadsheets,whifflewick-roofing.example,Made up
+FAKE-CTR-0006,Gribbledoodle Roof Works,roofing,330,Massachusetts,22,21,2026-09-19,,2025-08-14,spreadsheets,gribbledoodle-roof-works.example,Made up
+FAKE-CTR-0007,Fizzletuft Siding,siding,344,New Jersey,,58,,2025-12-19,,field service app,fizzletuft-siding.example,Made up
+FAKE-CTR-0008,Wobblefeather Exteriors,siding,344,New Jersey,,58,,2025-12-18,,field service app,wobblefeather-exteriors.example,Made up
+FAKE-CTR-0009,Snufflefern Roofing,roofing,21,Georgia,799,16,2026-12-12,,2025-12-19,field service app,snufflefern-roofing.example,Made up
+FAKE-CTR-0010,Thimblepickle Roofing Co,roofing,21,Georgia,799,16,2026-12-12,,2025-12-18,field service app,thimblepickle-roofing-co.example,Made up
+FAKE-CTR-0011,Tootlepuddle Roof Works,roofing,48,Texas,320,40,2026-12-09,2026-11-09,2026-09-10,contractor CRM,tootlepuddle-roof-works.example,Made up
+FAKE-CTR-0012,Fennelmoss Landscaping,landscaping,30,Ohio,40,5,2025-08-06,2025-08-06,2025-08-06,spreadsheets,fennelmoss-landscaping.example,Made up
+FAKE-CTR-0013,Tansymoss Roof Works,roofing,60,Florida,,,,,,,tansymoss-roof-works.example,Made up
+FAKE-CTR-0014,Fuddleclover Window Co,windows,20,Georgia,34,8,,2025-08-05,,spreadsheets,fuddleclover-window-co.example,Made up
+FAKE-CTR-0015,Thimblesprout Siding Co,siding,89,Tennessee,53,115,2026-10-13,2025-03-18,2026-01-09,contractor CRM,thimblesprout-siding-co.example,Made up
+FAKE-CTR-0016,Pifflequill Landscaping,landscaping,280,New Jersey,81,21,2026-10-28,2026-03-10,,general CRM,pifflequill-landscaping.example,Made up
+FAKE-CTR-0017,Jumblemoss Landscaping,landscaping,61,Florida,150,51,2026-10-05,2026-07-07,,general CRM,jumblemoss-landscaping.example,Made up
+FAKE-CTR-0018,Brindlemoss Landscaping,landscaping,35,Massachusetts,829,10,,2025-08-20,2026-08-25,,brindlemoss-landscaping.example,Made up
+FAKE-CTR-0019,Brindlethistle Landscaping,landscaping,23,Massachusetts,794,22,2026-10-16,,,spreadsheets,brindlethistle-landscaping.example,Made up
+FAKE-CTR-0020,Thimblewink Plumbing,plumbing,103,Illinois,137,96,,2025-04-29,,general CRM,thimblewink-plumbing.example,Made up
+FAKE-CTR-0021,Fizzlefeather Window & Door,windows,64,California,711,45,2026-01-19,,2025-01-26,field service app,fizzlefeather-window-and-door.example,Made up
+FAKE-CTR-0022,Fizzleclover Windows,windows,29,Florida,493,94,,,,contractor CRM,fizzleclover-windows.example,Made up
+FAKE-CTR-0023,Wimblebobbin Window Co,windows,51,Pennsylvania,580,99,2026-09-09,2024-11-22,2026-04-18,contractor CRM,wimblebobbin-window-co.example,Made up
+FAKE-CTR-0024,Piffleplume Plumbing,plumbing,143,Minnesota,429,28,,2026-05-25,2026-04-23,,piffleplume-plumbing.example,Made up
+FAKE-CTR-0025,Brindlemitten Landscaping,landscaping,3,New York,,84,,,,general CRM,brindlemitten-landscaping.example,Made up
+FAKE-CTR-0026,Nibblewink Windows,windows,107,Massachusetts,702,,2026-05-28,2026-01-19,,contractor CRM,nibblewink-windows.example,Made up
+FAKE-CTR-0027,Fizzlenook Roofing,roofing,91,Washington,149,14,2026-11-01,,2026-10-21,,fizzlenook-roofing.example,Made up
+FAKE-CTR-0028,Snufflepuddle Window Co,windows,19,Tennessee,882,100,2026-09-29,,2026-07-17,,snufflepuddle-window-co.example,Made up
+FAKE-CTR-0029,Razzlepickle Heating & Air,hvac,15,Colorado,22,10,,,,general CRM,razzlepickle-heating-and-air.example,Made up
+FAKE-CTR-0030,Tootleclover Roofing,roofing,130,Illinois,74,17,2026-01-24,,2026-08-03,field service app,tootleclover-roofing.example,Made up
+FAKE-CTR-0031,Fennelpuddle Windows,windows,262,Arizona,102,88,2026-06-18,,,field service app,fennelpuddle-windows.example,Made up
+FAKE-CTR-0032,Jumbletuft Landscaping,landscaping,25,California,26,77,2026-11-18,2026-01-22,2026-05-03,,jumbletuft-landscaping.example,Made up
+FAKE-CTR-0033,Fizzlepickle Window & Door,windows,20,North Carolina,693,120,2026-11-03,2026-08-02,,field service app,fizzlepickle-window-and-door.example,Made up
+FAKE-CTR-0034,Mizzletwig Siding,siding,12,Michigan,645,100,2025-12-25,2026-10-28,2025-07-20,field service app,mizzletwig-siding.example,Made up
+FAKE-CTR-0035,Pifflenook Window & Door,windows,10,Pennsylvania,37,24,2026-12-17,2026-04-22,,field service app,pifflenook-window-and-door.example,Made up
+FAKE-CTR-0036,Whifflequill Heating & Air,hvac,23,Massachusetts,225,21,,,2026-07-16,contractor CRM,whifflequill-heating-and-air.example,Made up
+FAKE-CTR-0037,Quaggletuft Siding Co,siding,64,Minnesota,102,81,,2026-05-13,,spreadsheets,quaggletuft-siding-co.example,Made up
+FAKE-CTR-0038,Tansydoodle Heating & Air,hvac,155,Michigan,233,47,2026-11-28,,,spreadsheets,tansydoodle-heating-and-air.example,Made up
+FAKE-CTR-0039,Brindlewhistle Siding Co,siding,23,Arizona,,58,2025-11-03,2026-09-08,,spreadsheets,brindlewhistle-siding-co.example,Made up
+FAKE-CTR-0040,Frumpleplume Heating & Air,hvac,215,Illinois,78,84,2026-09-20,,,spreadsheets,frumpleplume-heating-and-air.example,Made up
+FAKE-CTR-0041,Quagglepickle Landscaping,landscaping,45,Texas,,111,2025-11-29,2026-12-08,2025-01-08,,quagglepickle-landscaping.example,Made up
+FAKE-CTR-0042,Twiddlenook Exteriors,siding,158,Arizona,51,13,2026-10-17,2025-04-22,,field service app,twiddlenook-exteriors.example,Made up
+FAKE-CTR-0043,Tootlefern Exteriors,siding,138,Florida,107,17,,,,contractor CRM,tootlefern-exteriors.example,Made up
+FAKE-CTR-0044,Fennelwhistle Heating & Air,hvac,159,Arizona,342,19,2025-11-03,,,field service app,fennelwhistle-heating-and-air.example,Made up
+FAKE-CTR-0045,Dappletuft Plumbing,plumbing,11,New York,66,9,2026-10-09,,,,dappletuft-plumbing.example,Made up
+FAKE-CTR-0046,Sorrelsprout Roofing Co,roofing,327,Florida,74,86,2026-05-18,,,contractor CRM,sorrelsprout-roofing-co.example,Made up
+FAKE-CTR-0047,Wobbleclover Roofing,roofing,110,Colorado,669,25,,,2026-01-15,general CRM,wobbleclover-roofing.example,Made up
+FAKE-CTR-0048,Fizzlebutton Exteriors,siding,73,Tennessee,479,22,,,2025-05-22,contractor CRM,fizzlebutton-exteriors.example,Made up
+FAKE-CTR-0049,Frumplebutton Plumbing,plumbing,159,Ohio,187,,2026-04-03,2025-05-07,,,frumplebutton-plumbing.example,Made up
+FAKE-CTR-0050,Dapplepickle Heating & Air,hvac,11,Alaska,72,113,,,,spreadsheets,dapplepickle-heating-and-air.example,Made up
+FAKE-CTR-0051,Fennelbutton Window & Door,windows,338,Pennsylvania,65,9,2025-09-02,,2024-11-24,spreadsheets,fennelbutton-window-and-door.example,Made up
+FAKE-CTR-0052,Fennelwick Roofing,roofing,27,Georgia,80,80,,2026-03-04,2026-09-17,contractor CRM,fennelwick-roofing.example,Made up
+FAKE-CTR-0053,Crumpletuft Roof Works,roofing,138,Ohio,803,57,2026-10-20,2025-01-06,,contractor CRM,crumpletuft-roof-works.example,Made up
+FAKE-CTR-0054,Thimbletwig Window & Door,windows,376,Texas,459,74,2026-07-27,,2026-02-27,field service app,thimbletwig-window-and-door.example,Made up
+FAKE-CTR-0055,Crumplewhistle Plumbing,plumbing,14,New York,17,23,2026-11-12,2025-08-23,2026-06-21,field service app,crumplewhistle-plumbing.example,Made up
+FAKE-CTR-0056,Pippinmitten Siding,siding,20,Ohio,15,81,,,,,pippinmitten-siding.example,Made up
+FAKE-CTR-0057,Dapplemoss Siding Co,siding,48,California,74,8,2026-01-16,2025-07-20,2026-06-28,,dapplemoss-siding-co.example,Made up
+FAKE-CTR-0058,Piffletwig Roofing,roofing,23,Tennessee,147,75,,2026-04-30,,,piffletwig-roofing.example,Made up
+FAKE-CTR-0059,Gribblethistle Window & Door,windows,31,Minnesota,784,17,,2026-01-21,,,gribblethistle-window-and-door.example,Made up
+FAKE-CTR-0060,Quagglemitten Roof Works,roofing,10,Pennsylvania,654,,,2026-06-03,,spreadsheets,quagglemitten-roof-works.example,Made up
+FAKE-CTR-0061,Quibblequill Exteriors,siding,386,Ohio,30,19,2026-11-13,,,general CRM,quibblequill-exteriors.example,Made up
+FAKE-CTR-0062,Snufflemitten Exteriors,siding,122,North Carolina,,40,2026-01-30,,,spreadsheets,snufflemitten-exteriors.example,Made up
+FAKE-CTR-0063,Mizzlethistle Roofing,roofing,22,Michigan,,6,2026-11-19,,,,mizzlethistle-roofing.example,Made up
+FAKE-CTR-0064,Fuddletuft Roofing,roofing,144,Texas,33,0,,,2025-02-20,field service app,fuddletuft-roofing.example,Made up
+FAKE-CTR-0065,Wobblewhistle Siding Co,siding,11,Massachusetts,520,3,2026-11-20,2025-11-26,2026-01-15,spreadsheets,wobblewhistle-siding-co.example,Made up
+FAKE-CTR-0066,Crumplemitten Window Co,windows,302,Colorado,130,14,,,2026-11-15,contractor CRM,crumplemitten-window-co.example,Made up
+FAKE-CTR-0067,Thimblewick Windows,windows,63,California,667,3,2026-07-23,2025-01-19,2025-03-11,,thimblewick-windows.example,Made up
+FAKE-CTR-0068,Nibblequill Windows,windows,54,Tennessee,247,65,2026-11-01,2025-01-01,2025-11-14,contractor CRM,nibblequill-windows.example,Made up
+FAKE-CTR-0069,Whifflebutton Window & Door,windows,33,Pennsylvania,148,21,,,2026-05-16,,whifflebutton-window-and-door.example,Made up
+FAKE-CTR-0070,Pippinsprout Window Co,windows,226,California,822,38,,2026-10-21,2025-02-28,field service app,pippinsprout-window-co.example,Made up
+FAKE-CTR-0071,Razzlenook Siding,siding,64,New York,73,,,2025-06-28,,contractor CRM,razzlenook-siding.example,Made up
+FAKE-CTR-0072,Pifflemoss Exteriors,siding,65,New York,,12,2026-11-05,,,field service app,pifflemoss-exteriors.example,Made up
+FAKE-CTR-0073,Crumpledoodle Heating & Air,hvac,35,Pennsylvania,74,79,2026-10-23,,,spreadsheets,crumpledoodle-heating-and-air.example,Made up
+FAKE-CTR-0074,Nibblethistle Siding,siding,17,California,16,101,,,2024-11-21,contractor CRM,nibblethistle-siding.example,Made up
+FAKE-CTR-0075,Twiddlebobbin Siding Co,siding,,Illinois,695,16,2026-09-24,2025-11-12,,,twiddlebobbin-siding-co.example,Made up
+FAKE-CTR-0076,Snufflewick Window & Door,windows,61,Colorado,111,76,,,2025-02-05,general CRM,snufflewick-window-and-door.example,Made up
+FAKE-CTR-0077,Quibblethistle Roofing Co,roofing,40,Colorado,139,,2025-09-03,,,contractor CRM,quibblethistle-roofing-co.example,Made up
+FAKE-CTR-0078,Quibblewhistle Window & Door,windows,15,Ohio,299,47,2026-09-26,,2025-01-31,general CRM,quibblewhistle-window-and-door.example,Made up
+FAKE-CTR-0079,Razzlebobbin Siding Co,siding,157,Georgia,85,33,2026-09-29,,,contractor CRM,razzlebobbin-siding-co.example,Made up
+FAKE-CTR-0080,Fizzlemoss Roof Works,roofing,15,Florida,,2,2026-10-15,,2026-11-27,general CRM,fizzlemoss-roof-works.example,Made up
+FAKE-CTR-0081,Frumplethistle Windows,windows,57,Ohio,120,,2026-03-28,2025-11-05,,contractor CRM,frumplethistle-windows.example,Made up
+FAKE-CTR-0082,Whiffleplume Siding Co,siding,64,Illinois,439,68,2026-12-12,2025-01-21,,field service app,whiffleplume-siding-co.example,Made up
+FAKE-CTR-0083,Tansysprout Exteriors,siding,63,Ohio,746,11,,2026-01-13,,spreadsheets,tansysprout-exteriors.example,Made up
+FAKE-CTR-0084,Sorrelbobbin Windows,windows,23,Ohio,139,,2026-10-14,,,contractor CRM,sorrelbobbin-windows.example,Made up
+FAKE-CTR-0085,Thimblefeather Roof Works,roofing,235,Ohio,,3,2026-10-10,2025-03-24,,field service app,thimblefeather-roof-works.example,Made up
+FAKE-CTR-0086,Tansywink Roof Works,roofing,12,Illinois,16,111,2026-02-04,2026-05-03,,field service app,tansywink-roof-works.example,Made up
+FAKE-CTR-0087,Tansytuft Heating & Air,hvac,122,Arizona,438,16,2026-11-28,2025-02-12,,field service app,tansytuft-heating-and-air.example,Made up
+FAKE-CTR-0088,Mizzlepickle Roofing,roofing,166,California,77,,,,,,mizzlepickle-roofing.example,Made up
+FAKE-CTR-0089,Razzledoodle Plumbing,plumbing,206,Colorado,,7,,,,field service app,razzledoodle-plumbing.example,Made up
+FAKE-CTR-0090,Crumplepuddle Roofing,roofing,92,Pennsylvania,633,4,2026-01-22,,,contractor CRM,crumplepuddle-roofing.example,Made up
+FAKE-CTR-0091,Twiddlewhistle Exteriors,siding,152,California,445,40,,,2025-04-28,contractor CRM,twiddlewhistle-exteriors.example,Made up
+FAKE-CTR-0092,Crumpletwig Siding Co,siding,57,Minnesota,79,103,,2026-09-14,2026-11-05,spreadsheets,crumpletwig-siding-co.example,Made up
+FAKE-CTR-0093,Crumplenook Siding Co,siding,341,New York,631,,,,2026-06-19,,crumplenook-siding-co.example,Made up
+FAKE-CTR-0094,Fizzlewink Exteriors,siding,169,Georgia,510,20,,2025-04-25,2025-04-17,spreadsheets,fizzlewink-exteriors.example,Made up
+FAKE-CTR-0095,Tootlewhistle Window & Door,windows,10,Florida,354,10,2025-12-30,,2025-04-20,field service app,tootlewhistle-window-and-door.example,Made up
+FAKE-CTR-0096,Gribblemoss Roofing Co,roofing,23,Georgia,526,76,2026-03-06,,,spreadsheets,gribblemoss-roofing-co.example,Made up
+FAKE-CTR-0097,Sorrelbutton Roofing Co,roofing,168,Colorado,,5,2026-11-07,,,field service app,sorrelbutton-roofing-co.example,Made up
+FAKE-CTR-0098,Tootletwig Window Co,windows,119,Arizona,,11,2026-10-24,,2025-11-19,contractor CRM,tootletwig-window-co.example,Made up
+FAKE-CTR-0099,Razzlefeather Landscaping,landscaping,35,New York,772,14,,,2025-06-14,general CRM,razzlefeather-landscaping.example,Made up
+FAKE-CTR-0100,Quibblemoss Windows,windows,15,Alaska,228,16,,,,,quibblemoss-windows.example,Made up
+FAKE-CTR-0101,Pifflefeather Siding,siding,11,Texas,119,103,,2025-04-11,,contractor CRM,pifflefeather-siding.example,Made up
+FAKE-CTR-0102,Quagglefeather Roofing,roofing,22,Georgia,21,9,2026-07-01,2025-12-25,2026-06-16,spreadsheets,quagglefeather-roofing.example,Made up
+FAKE-CTR-0103,Twiddlewink Window & Door,windows,10,North Carolina,99,95,,2025-11-15,,,twiddlewink-window-and-door.example,Made up
+FAKE-CTR-0104,Fuddlemitten Exteriors,siding,29,Ohio,23,112,2026-12-02,2024-11-14,2026-02-21,contractor CRM,fuddlemitten-exteriors.example,Made up
+FAKE-CTR-0105,Pippinbobbin Heating & Air,hvac,32,California,318,115,,2025-03-28,2025-11-08,field service app,pippinbobbin-heating-and-air.example,Made up
+FAKE-CTR-0106,Fenneltuft Windows,windows,64,Massachusetts,48,18,,2026-02-12,,,fenneltuft-windows.example,Made up
+FAKE-CTR-0107,Quaggletwig Exteriors,siding,173,Texas,111,0,2026-09-29,2026-01-24,2025-04-15,field service app,quaggletwig-exteriors.example,Made up
+FAKE-CTR-0108,Mizzlemoss Siding,siding,28,Illinois,645,68,2026-11-08,2025-07-08,2026-06-25,,mizzlemoss-siding.example,Made up
+FAKE-CTR-0109,Sorrelwhistle Window & Door,windows,40,Arizona,610,37,,2025-02-06,,,sorrelwhistle-window-and-door.example,Made up
+FAKE-CTR-0110,Gribblebobbin Landscaping,landscaping,115,Michigan,132,14,2026-11-09,,,general CRM,gribblebobbin-landscaping.example,Made up
+FAKE-CTR-0111,Fennelclover Roofing Co,roofing,10,Florida,819,9,2026-12-05,,2024-12-11,general CRM,fennelclover-roofing-co.example,Made up
+FAKE-CTR-0112,Tootlepickle Siding,siding,13,North Carolina,23,82,2026-04-29,2025-02-02,2026-10-19,contractor CRM,tootlepickle-siding.example,Made up
+FAKE-CTR-0113,Nibbledoodle Landscaping,landscaping,48,Ohio,671,30,,,,general CRM,nibbledoodle-landscaping.example,Made up
+FAKE-CTR-0114,Sorrelwink Window Co,windows,64,Georgia,781,9,2026-10-15,2025-03-21,,spreadsheets,sorrelwink-window-co.example,Made up
+FAKE-CTR-0115,Tootlebutton Roofing Co,roofing,16,Florida,11,8,2025-08-18,2026-08-24,2026-02-23,general CRM,tootlebutton-roofing-co.example,Made up
+FAKE-CTR-0116,Dapplepuddle Windows,windows,93,Minnesota,,3,,,,general CRM,dapplepuddle-windows.example,Made up
+FAKE-CTR-0117,Quibbleplume Window Co,windows,72,Pennsylvania,137,66,2026-01-18,2026-07-11,2025-04-27,,quibbleplume-window-co.example,Made up
+FAKE-CTR-0118,Fizzlefern Exteriors,siding,68,Texas,54,8,2026-11-20,2025-07-19,2024-12-23,field service app,fizzlefern-exteriors.example,Made up
+FAKE-CTR-0119,Fennelquill Siding,siding,14,Florida,842,12,2025-08-20,2025-07-23,,,fennelquill-siding.example,Made up
+FAKE-CTR-0120,Dapplenook Exteriors,siding,322,Michigan,701,96,2026-12-01,,2026-08-18,field service app,dapplenook-exteriors.example,Made up
+FAKE-CTR-0121,Jumbledoodle Roof Works,roofing,31,Colorado,633,,2026-09-17,2025-09-29,,,jumbledoodle-roof-works.example,Made up
+FAKE-CTR-0122,Gribblefern Window & Door,windows,45,Florida,27,7,2026-12-14,2025-09-20,,,gribblefern-window-and-door.example,Made up
+FAKE-CTR-0123,Quibblemitten Plumbing,plumbing,12,Florida,7,102,,2025-07-26,,spreadsheets,quibblemitten-plumbing.example,Made up
+FAKE-CTR-0124,Fizzleplume Exteriors,siding,134,Texas,265,118,2026-11-16,2026-12-11,2026-07-20,spreadsheets,fizzleplume-exteriors.example,Made up
+FAKE-CTR-0125,Nibblebutton Plumbing,plumbing,5,Colorado,27,37,,,,field service app,nibblebutton-plumbing.example,Made up
+FAKE-CTR-0126,Snufflewink Window & Door,windows,14,New York,518,1,2026-10-20,,,spreadsheets,snufflewink-window-and-door.example,Made up
+FAKE-CTR-0127,Frumplewick Roof Works,roofing,156,Florida,376,42,2026-10-21,2026-02-11,,,frumplewick-roof-works.example,Made up
+FAKE-CTR-0128,Snufflemoss Heating & Air,hvac,172,Minnesota,25,16,2026-08-11,2025-10-22,,spreadsheets,snufflemoss-heating-and-air.example,Made up
+FAKE-CTR-0129,Razzlethistle Window Co,windows,58,Arizona,360,15,,2026-11-20,,spreadsheets,razzlethistle-window-co.example,Made up
+FAKE-CTR-0130,Wimblethistle Window & Door,windows,21,New York,153,18,,,2026-03-16,,wimblethistle-window-and-door.example,Made up
+FAKE-CTR-0131,Jumblequill Heating & Air,hvac,14,Colorado,288,23,2026-10-26,,2025-05-03,,jumblequill-heating-and-air.example,Made up
+FAKE-CTR-0132,Razzletwig Siding,siding,59,Ohio,94,,2026-03-02,2026-08-26,2024-11-26,contractor CRM,razzletwig-siding.example,Made up
+FAKE-CTR-0133,Mizzletuft Exteriors,siding,49,Minnesota,504,49,2025-09-13,2025-12-02,2025-05-18,spreadsheets,mizzletuft-exteriors.example,Made up
+FAKE-CTR-0134,Wobblemitten Roof Works,roofing,87,Pennsylvania,838,1,,,,spreadsheets,wobblemitten-roof-works.example,Made up
+FAKE-CTR-0135,Tansynook Window & Door,windows,104,Georgia,87,43,2025-12-27,,,contractor CRM,tansynook-window-and-door.example,Made up
+FAKE-CTR-0136,Fennelpickle Landscaping,landscaping,161,Colorado,17,20,2026-10-12,,,contractor CRM,fennelpickle-landscaping.example,Made up
+FAKE-CTR-0137,Gribblepuddle Roofing,roofing,113,Ohio,19,13,2026-12-01,,,field service app,gribblepuddle-roofing.example,Made up
+FAKE-CTR-0138,Sorreltuft Siding,siding,71,Michigan,,102,2026-12-09,,2024-12-13,spreadsheets,sorreltuft-siding.example,Made up
+FAKE-CTR-0139,Fuddlethistle Plumbing,plumbing,24,New York,344,3,2025-08-29,,,spreadsheets,fuddlethistle-plumbing.example,Made up
+FAKE-CTR-0140,Gribbletuft Window & Door,windows,297,Arizona,96,71,2026-10-16,,2024-12-14,general CRM,gribbletuft-window-and-door.example,Made up
+FAKE-CTR-0141,Nibbleclover Window Co,windows,211,Minnesota,9,99,2026-10-26,,,field service app,nibbleclover-window-co.example,Made up
+FAKE-CTR-0142,Jumbleclover Siding Co,siding,15,Texas,130,20,2026-01-27,,2025-09-23,contractor CRM,jumbleclover-siding-co.example,Made up
+FAKE-CTR-0143,Nibblebobbin Landscaping,landscaping,10,California,,21,,,,spreadsheets,nibblebobbin-landscaping.example,Made up
+FAKE-CTR-0144,Jumblesprout Window Co,windows,15,Pennsylvania,128,0,,2026-12-12,,,jumblesprout-window-co.example,Made up
+FAKE-CTR-0145,Pippinwink Exteriors,siding,20,Colorado,50,,,,,spreadsheets,pippinwink-exteriors.example,Made up
+FAKE-CTR-0146,Frumplepuddle Window Co,windows,16,Arizona,62,35,2026-09-26,2025-11-01,,general CRM,frumplepuddle-window-co.example,Made up
+FAKE-CTR-0147,Wobblebutton Roofing Co,roofing,56,Colorado,89,3,2026-08-29,,2024-12-29,,wobblebutton-roofing-co.example,Made up
+FAKE-CTR-0148,Fuddlewick Windows,windows,24,Pennsylvania,472,,,,2025-05-29,,fuddlewick-windows.example,Made up
+FAKE-CTR-0149,Wimblepickle Window & Door,windows,68,Georgia,293,22,2026-01-06,2026-06-24,,general CRM,wimblepickle-window-and-door.example,Made up
+FAKE-CTR-0150,Thimblepuddle Siding Co,siding,16,Alaska,,82,2026-11-03,2026-06-09,,spreadsheets,thimblepuddle-siding-co.example,Made up
+FAKE-CTR-0151,Quibblesprout Roof Works,roofing,21,Massachusetts,,116,2026-07-03,2026-07-09,,contractor CRM,quibblesprout-roof-works.example,Made up
+FAKE-CTR-0152,Thimblemoss Roofing,roofing,33,Massachusetts,609,16,2026-12-15,,2026-02-16,spreadsheets,thimblemoss-roofing.example,Made up
+FAKE-CTR-0153,Wobblebobbin Window Co,windows,74,Massachusetts,148,7,2026-11-27,2026-09-23,,field service app,wobblebobbin-window-co.example,Made up
+FAKE-CTR-0154,Pippintwig Windows,windows,14,Washington,97,56,2026-01-09,2026-09-09,,contractor CRM,pippintwig-windows.example,Made up
+FAKE-CTR-0155,Tansybobbin Plumbing,plumbing,46,Arizona,816,4,,2025-12-28,,field service app,tansybobbin-plumbing.example,Made up
+FAKE-CTR-0156,Fennelwink Siding Co,siding,362,Washington,67,60,2026-03-02,,2025-09-07,spreadsheets,fennelwink-siding-co.example,Made up
+FAKE-CTR-0157,Piffledoodle Siding,siding,54,Michigan,448,2,2026-02-22,2026-10-08,2026-08-17,field service app,piffledoodle-siding.example,Made up
+FAKE-CTR-0158,Quibblepickle Window & Door,windows,63,Washington,141,22,2026-12-14,2025-06-17,2026-03-19,spreadsheets,quibblepickle-window-and-door.example,Made up
+FAKE-CTR-0159,Crumplefern Siding,siding,15,Illinois,16,20,2026-10-28,2025-07-02,2025-05-12,contractor CRM,crumplefern-siding.example,Made up
+FAKE-CTR-0160,Crumplethistle Siding Co,siding,19,Minnesota,550,111,2026-10-15,,2025-04-15,contractor CRM,crumplethistle-siding-co.example,Made up
+FAKE-CTR-0161,Quaggledoodle Siding,siding,236,North Carolina,616,16,2026-10-19,,2026-05-01,field service app,quaggledoodle-siding.example,Made up
+FAKE-CTR-0162,Mizzleclover Window & Door,windows,157,New Jersey,47,23,,,,spreadsheets,mizzleclover-window-and-door.example,Made up
+FAKE-CTR-0163,Fuddlebutton Roof Works,roofing,12,Colorado,778,14,2026-10-30,,,field service app,fuddlebutton-roof-works.example,Made up
+FAKE-CTR-0164,Gribbleplume Siding Co,siding,98,North Carolina,618,,2026-10-17,2026-01-25,,general CRM,gribbleplume-siding-co.example,Made up
+FAKE-CTR-0165,Nibblewhistle Windows,windows,19,Illinois,81,18,,,,field service app,nibblewhistle-windows.example,Made up
+FAKE-CTR-0166,Brindledoodle Windows,windows,63,Ohio,113,106,2026-09-27,2025-09-21,2026-04-12,field service app,brindledoodle-windows.example,Made up
+FAKE-CTR-0167,Thimblebobbin Window Co,windows,196,New York,349,17,2026-10-16,,,,thimblebobbin-window-co.example,Made up
+FAKE-CTR-0168,Pippinmoss Roof Works,roofing,14,Pennsylvania,700,83,2026-10-16,2026-10-22,2026-08-03,,pippinmoss-roof-works.example,Made up
+FAKE-CTR-0169,Quagglesprout Heating & Air,hvac,73,Arizona,113,,2025-08-31,,2025-12-02,general CRM,quagglesprout-heating-and-air.example,Made up
+FAKE-CTR-0170,Razzleplume Roofing,roofing,174,Minnesota,752,22,2026-10-25,,,field service app,razzleplume-roofing.example,Made up
+FAKE-CTR-0171,Tansythistle Window & Door,windows,19,Illinois,870,98,,2025-01-05,2025-10-10,,tansythistle-window-and-door.example,Made up
+FAKE-CTR-0172,Fennelbobbin Landscaping,landscaping,232,Ohio,878,56,2025-10-08,,,spreadsheets,fennelbobbin-landscaping.example,Made up
+FAKE-CTR-0173,Pippinfeather Roof Works,roofing,50,California,99,87,,,2024-12-08,contractor CRM,pippinfeather-roof-works.example,Made up
+FAKE-CTR-0174,Mizzlequill Roof Works,roofing,59,Tennessee,589,15,,2025-06-29,,contractor CRM,mizzlequill-roof-works.example,Made up
+FAKE-CTR-0175,Twiddlewick Heating & Air,hvac,,New Jersey,122,,2026-07-01,,,,twiddlewick-heating-and-air.example,Made up
+FAKE-CTR-0176,Tansyclover Siding Co,siding,44,Illinois,75,,,,2026-01-20,contractor CRM,tansyclover-siding-co.example,Made up
+FAKE-CTR-0177,Brindlenook Roofing Co,roofing,16,Massachusetts,5,34,,,2026-12-14,contractor CRM,brindlenook-roofing-co.example,Made up
+FAKE-CTR-0178,Pippinbutton Landscaping,landscaping,12,Washington,,118,2026-07-29,,2025-10-09,general CRM,pippinbutton-landscaping.example,Made up
+FAKE-CTR-0179,Wimblemoss Exteriors,siding,93,Massachusetts,7,5,2026-11-21,2026-10-02,2025-02-06,spreadsheets,wimblemoss-exteriors.example,Made up
+FAKE-CTR-0180,Twiddlefeather Roofing,roofing,19,Tennessee,589,42,,2026-08-13,2026-02-14,,twiddlefeather-roofing.example,Made up
+FAKE-CTR-0181,Wimbleclover Siding,siding,277,Michigan,135,75,,,2025-08-18,general CRM,wimbleclover-siding.example,Made up
+FAKE-CTR-0182,Thimbletuft Siding Co,siding,25,North Carolina,38,97,2026-10-10,2026-04-21,2024-11-19,contractor CRM,thimbletuft-siding-co.example,Made up
+FAKE-CTR-0183,Whifflepickle Roofing,roofing,22,Tennessee,133,13,2026-08-08,2026-03-18,2026-07-29,contractor CRM,whifflepickle-roofing.example,Made up
+FAKE-CTR-0184,Piffleclover Heating & Air,hvac,337,Georgia,799,20,2026-12-10,,,,piffleclover-heating-and-air.example,Made up
+FAKE-CTR-0185,Frumpleclover Heating & Air,hvac,17,Pennsylvania,823,3,,,,general CRM,frumpleclover-heating-and-air.example,Made up
+FAKE-CTR-0186,Sorrelmitten Plumbing,plumbing,35,North Carolina,425,3,2026-09-04,,,spreadsheets,sorrelmitten-plumbing.example,Made up
+FAKE-CTR-0187,Tootlewink Window & Door,windows,316,California,661,5,,,,spreadsheets,tootlewink-window-and-door.example,Made up
+FAKE-CTR-0188,Crumplefeather Roofing,roofing,23,New York,633,44,,2025-11-30,2026-01-17,general CRM,crumplefeather-roofing.example,Made up
+FAKE-CTR-0189,Twiddlequill Window & Door,windows,29,North Carolina,839,5,,2026-11-25,2025-11-13,,twiddlequill-window-and-door.example,Made up
+FAKE-CTR-0190,Fuddlemoss Roof Works,roofing,145,Arizona,,97,2025-09-06,2026-04-25,,,fuddlemoss-roof-works.example,Made up
+FAKE-CTR-0191,Fuddlefeather Siding Co,siding,172,Minnesota,569,,2026-09-28,2025-12-14,2025-12-18,,fuddlefeather-siding-co.example,Made up
+FAKE-CTR-0192,Brindlewick Roofing Co,roofing,142,Minnesota,211,4,2026-08-03,,,,brindlewick-roofing-co.example,Made up
+FAKE-CTR-0193,Pifflepuddle Siding,siding,85,New Jersey,105,,2026-10-24,2026-10-13,,field service app,pifflepuddle-siding.example,Made up
+FAKE-CTR-0194,Dappledoodle Siding Co,siding,116,Georgia,389,,,2025-02-22,,contractor CRM,dappledoodle-siding-co.example,Made up
+FAKE-CTR-0195,Wimblebutton Windows,windows,22,Michigan,624,40,,2025-07-16,2024-12-27,spreadsheets,wimblebutton-windows.example,Made up
+FAKE-CTR-0196,Brindletwig Exteriors,siding,106,North Carolina,200,8,2026-06-22,,,general CRM,brindletwig-exteriors.example,Made up
+FAKE-CTR-0197,Razzlebutton Roofing Co,roofing,11,New York,,7,,2025-06-11,2026-01-22,contractor CRM,razzlebutton-roofing-co.example,Made up
+FAKE-CTR-0198,Tootlethistle Roof Works,roofing,250,Arizona,28,10,,2025-11-23,,spreadsheets,tootlethistle-roof-works.example,Made up
+FAKE-CTR-0199,Whifflefern Siding Co,siding,52,Illinois,341,82,2026-09-02,2026-02-06,,field service app,whifflefern-siding-co.example,Made up
+FAKE-CTR-0200,Gribblequill Window Co,windows,49,Alaska,808,16,,2025-03-15,2025-06-06,,gribblequill-window-co.example,Made up
+FAKE-CTR-0201,Quibbletwig Siding Co,siding,57,Georgia,334,,2026-12-15,2024-11-15,,,quibbletwig-siding-co.example,Made up
+FAKE-CTR-0202,Gribblewhistle Roof Works,roofing,35,New Jersey,396,119,,2025-08-28,2026-06-03,general CRM,gribblewhistle-roof-works.example,Made up
+FAKE-CTR-0203,Snufflethistle Siding,siding,115,North Carolina,12,11,2025-12-05,,2025-04-10,spreadsheets,snufflethistle-siding.example,Made up
+FAKE-CTR-0204,Quagglefern Siding,siding,13,New York,5,103,,,2026-07-06,contractor CRM,quagglefern-siding.example,Made up
+FAKE-CTR-0205,Thimblewhistle Roofing,roofing,183,California,23,109,,,,contractor CRM,thimblewhistle-roofing.example,Made up
+FAKE-CTR-0206,Wimbleplume Windows,windows,366,Georgia,725,19,2026-05-28,2026-09-20,,,wimbleplume-windows.example,Made up
+FAKE-CTR-0207,Pippinwhistle Exteriors,siding,19,Tennessee,13,65,2025-11-10,,2026-04-08,contractor CRM,pippinwhistle-exteriors.example,Made up
+FAKE-CTR-0208,Fuddlepickle Heating & Air,hvac,20,Massachusetts,90,58,,2026-06-22,,contractor CRM,fuddlepickle-heating-and-air.example,Made up
+FAKE-CTR-0209,Quagglebobbin Roof Works,roofing,51,Washington,94,3,2025-11-28,2026-01-01,,general CRM,quagglebobbin-roof-works.example,Made up
+FAKE-CTR-0210,Wobbledoodle Window Co,windows,11,Massachusetts,534,34,2026-12-07,,2025-04-15,,wobbledoodle-window-co.example,Made up
+FAKE-CTR-0211,Wimblewhistle Windows,windows,35,Pennsylvania,360,13,2026-10-10,,,field service app,wimblewhistle-windows.example,Made up
+FAKE-CTR-0212,Nibblenook Heating & Air,hvac,28,North Carolina,,,2025-11-03,2026-09-07,,field service app,nibblenook-heating-and-air.example,Made up
+FAKE-CTR-0213,Twiddlesprout Roofing,roofing,278,Tennessee,826,107,2026-11-25,,,contractor CRM,twiddlesprout-roofing.example,Made up
+FAKE-CTR-0214,Snuffledoodle Window & Door,windows,61,Pennsylvania,863,2,2026-10-10,,2025-08-24,spreadsheets,snuffledoodle-window-and-door.example,Made up
+FAKE-CTR-0215,Razzlefern Exteriors,siding,162,Washington,65,35,,2025-12-01,,,razzlefern-exteriors.example,Made up
+FAKE-CTR-0216,Tootlesprout Roof Works,roofing,73,Arizona,321,6,,,2025-05-10,field service app,tootlesprout-roof-works.example,Made up
+FAKE-CTR-0217,Snufflepickle Window & Door,windows,24,Massachusetts,,17,,,,,snufflepickle-window-and-door.example,Made up
+FAKE-CTR-0218,Pifflebutton Window & Door,windows,32,Colorado,730,24,2026-07-30,2025-03-05,2025-07-25,,pifflebutton-window-and-door.example,Made up
+FAKE-CTR-0219,Fizzlequill Exteriors,siding,137,Washington,,43,2026-09-22,2026-11-29,,,fizzlequill-exteriors.example,Made up
+FAKE-CTR-0220,Whiffleclover Window & Door,windows,24,North Carolina,,9,,2024-12-27,2026-08-24,contractor CRM,whiffleclover-window-and-door.example,Made up
+FAKE-CTR-0221,Tootlemoss Plumbing,plumbing,71,Colorado,27,52,2026-02-23,2026-03-29,2025-11-20,spreadsheets,tootlemoss-plumbing.example,Made up
+FAKE-CTR-0222,Pifflepickle Roofing,roofing,22,California,12,50,2026-05-15,,,general CRM,pifflepickle-roofing.example,Made up
+FAKE-CTR-0223,Mizzlesprout Windows,windows,65,New Jersey,66,101,2026-10-19,2026-06-22,,,mizzlesprout-windows.example,Made up
+FAKE-CTR-0224,Fuddlesprout Roofing Co,roofing,124,Pennsylvania,735,6,2025-10-23,,,spreadsheets,fuddlesprout-roofing-co.example,Made up
+FAKE-CTR-0225,Mizzlefeather Landscaping,landscaping,7,Washington,49,0,,2026-07-15,2025-12-20,spreadsheets,mizzlefeather-landscaping.example,Made up
+FAKE-CTR-0226,Wobblenook Window Co,windows,38,Arizona,683,12,2026-12-18,2026-01-13,2025-06-10,spreadsheets,wobblenook-window-co.example,Made up
+FAKE-CTR-0227,Snufflewhistle Window & Door,windows,11,Georgia,88,8,2026-09-26,,,,snufflewhistle-window-and-door.example,Made up
+FAKE-CTR-0228,Fizzlethistle Landscaping,landscaping,126,Georgia,11,9,,,,contractor CRM,fizzlethistle-landscaping.example,Made up
+FAKE-CTR-0229,Tootlequill Siding Co,siding,70,Minnesota,126,21,,,,spreadsheets,tootlequill-siding-co.example,Made up
+FAKE-CTR-0230,Dapplemitten Siding Co,siding,14,Illinois,90,7,,2026-07-14,,,dapplemitten-siding-co.example,Made up
+FAKE-CTR-0231,Brindlebutton Roof Works,roofing,55,Pennsylvania,23,49,2026-09-22,,,contractor CRM,brindlebutton-roof-works.example,Made up
+FAKE-CTR-0232,Frumplequill Windows,windows,19,Arizona,882,35,2026-09-29,2025-07-11,2026-12-16,general CRM,frumplequill-windows.example,Made up
+FAKE-CTR-0233,Tootletuft Roofing Co,roofing,137,Massachusetts,594,12,2026-10-18,,,contractor CRM,tootletuft-roofing-co.example,Made up
+FAKE-CTR-0234,Sorrelnook Siding,siding,13,New York,68,69,,,,field service app,sorrelnook-siding.example,Made up
+FAKE-CTR-0235,Quagglewick Plumbing,plumbing,21,California,91,112,2026-03-28,2025-04-12,,contractor CRM,quagglewick-plumbing.example,Made up
+FAKE-CTR-0236,Quibblebutton Roof Works,roofing,257,Ohio,172,5,,2026-11-29,,spreadsheets,quibblebutton-roof-works.example,Made up
+FAKE-CTR-0237,Fuddleplume Roof Works,roofing,67,New Jersey,10,,,,,field service app,fuddleplume-roof-works.example,Made up
+FAKE-CTR-0238,Quibbletuft Roofing,roofing,14,Colorado,138,102,2026-02-17,2025-10-26,,spreadsheets,quibbletuft-roofing.example,Made up
+FAKE-CTR-0239,Frumplenook Exteriors,siding,100,Texas,56,77,,,,field service app,frumplenook-exteriors.example,Made up
+FAKE-CTR-0240,Dappletwig Exteriors,siding,11,New Jersey,131,,,2026-10-28,2025-01-23,field service app,dappletwig-exteriors.example,Made up
+FAKE-CTR-0241,Fuddledoodle Roofing,roofing,23,Illinois,79,111,,2026-10-31,2025-11-25,contractor CRM,fuddledoodle-roofing.example,Made up
+FAKE-CTR-0242,Gribblenook Window & Door,windows,64,Texas,28,68,,,2025-08-01,,gribblenook-window-and-door.example,Made up
+FAKE-CTR-0243,Tansywick Roofing Co,roofing,32,Ohio,20,5,,2025-04-15,2025-01-05,general CRM,tansywick-roofing-co.example,Made up
+FAKE-CTR-0244,Nibbletuft Exteriors,siding,187,Ohio,649,,2026-12-13,,2026-12-12,,nibbletuft-exteriors.example,Made up
+FAKE-CTR-0245,Fizzletwig Exteriors,siding,103,Georgia,29,118,,,2026-06-04,contractor CRM,fizzletwig-exteriors.example,Made up
+FAKE-CTR-0246,Tansyfeather Roofing,roofing,157,Illinois,125,5,,,,,tansyfeather-roofing.example,Made up
+FAKE-CTR-0247,Fennelfeather Window Co,windows,23,Minnesota,,98,2026-10-16,,,general CRM,fennelfeather-window-co.example,Made up
+FAKE-CTR-0248,Fennelsprout Siding,siding,18,New York,82,17,,2026-06-27,,contractor CRM,fennelsprout-siding.example,Made up
+FAKE-CTR-0249,Pippinnook Exteriors,siding,63,Washington,98,3,,2026-12-17,,,pippinnook-exteriors.example,Made up
+FAKE-CTR-0250,Mizzledoodle Siding,siding,11,Alaska,131,,2025-09-15,,,contractor CRM,mizzledoodle-siding.example,Made up

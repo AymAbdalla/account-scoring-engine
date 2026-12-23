@@ -66,6 +66,33 @@ It prints the tier counts, the top 10 accounts with every reason and why to reac
 - **Missing data is shown, not guessed.** An empty cell means unknown, never no. If a field has no column at all, for example because its header is misspelled, the run carries on and names the field and the headers it looked for.
 - **Safe to open in a spreadsheet.** Text that starts with `=`, `+`, `-` or `@` is written with a leading apostrophe, so Excel or Google Sheets won't run it as a formula. Output only goes inside `output/`, and never over the CSV being scored or `output/scores.json`, the sample demo's results.
 
+### A second market: contractors
+
+A new market needs a new rules file, not new engine code. To show it, a second made-up seller has its own folder. Gablewright sells a CRM to roofing, window and siding contractors, and `buyers/contractor-demo/` holds its rules and 250 made-up contractors. No file of the engine changed to add it.
+
+```
+python score_csv.py --buyer buyers/contractor-demo --csv buyers/contractor-demo/accounts.csv --as-of 2026-12-19
+```
+
+The first line it prints is "Scored 250 accounts: A 23, B 60, C 113, D 49, needs review 5". The rules read the signals a seller in this market would watch:
+
+| Signal | What earns the points | Points |
+| --- | --- | --- |
+| Trade | roofing, windows or siding | 25 |
+| Review growth | the number of online reviews grew 25% or more in 12 months | 15 |
+| Hiring | a job posting in the last 90 days | 15 |
+| New location | opened in the last 12 months | 15 |
+| Review volume | 150 or more online reviews | 10 |
+| Franchise or location change | joined a franchise network, changed owner, or moved or merged a location, in the last 12 months | 10 |
+| Competitor software | uses a contractor CRM or a field service app | 10 |
+
+- **Fit alone is not enough.** Trade and review volume top out at 35, which is Tier C. A contractor needs growth or a dated trigger to reach Tier A.
+- **Three signals are triggers.** A job posting, a new location and a franchise or location change each carry a date, so they appear in the why-now line. The top account reads "Job posting, reported 2026-12-09. Also: opened a new location, reported 2026-11-09; franchise or location change, reported 2026-09-10."
+- **Segments and regions fit the market.** Segments are crew sizes (Small crew 10 to 24, Growing 25 to 74, Established 75 to 199, Large 200 or more) and regions are groups of US states. A contractor with fewer than 10 employees is flagged Needs review.
+- **Every record is marked as made up.** Each id starts with `FAKE-CTR-`, each website ends in `.example` (a web ending the internet standard RFC 2606 keeps for examples, so it can never be a real site), and a Data column says "Made up". The names are invented words, such as "Fizzlepickle Window & Door". Each of the 250 words was looked up on the web, and the one found in real use was swapped. A web search is not proof, so any match with something real is a coincidence. No column holds a person, a phone number, an email or a street address, and competitor software is a category, never a product name.
+- **Like the main sample, it is made by a script with a fixed seed, and the file is saved in git.** `python buyers/contractor-demo/make_accounts.py` writes the same file every time, and a test proves the saved file is exactly what the script makes. 23 accounts are placed by hand so every case can be checked: a pair on and just past each limit (150 reviews, then 149), one account that matches every rule, one that matches none, one with every signal unknown, five in a state outside the table and five that need review. Another test works out the score, tier and reasons of all 245 scored accounts again from the raw cells and compares them with the engine; the other 5 need review and have no score.
+- **The dates are fixed.** Every date is counted back from December 19, 2026, so score the sample with `--as-of 2026-12-19`, as the command above does. Leave `--as-of` out and ages are counted from today: the triggers age and the scores fall (counted from June 10, 2027, 6 accounts reach Tier A, not 23). Give a day before December 18, 2026 and the run stops and lists every date that would be in the future.
+
 ## The same engine, writing to HubSpot
 
 One command scores a list and writes the results to HubSpot companies. The sample is 250 made-up accounts for Northwind Ops, made by a script that counts every date back from today, so the demo never goes stale: the companies, scores and tiers are the same on any day (A 31, B 83, C 76, D 55, needs review 5).
@@ -125,7 +152,7 @@ Things worth knowing:
 - **Run logs are written to be safe to read in public.** The engine never prints the Salesforce org's address, and a message built from a Salesforce reply shows only Salesforce's error code, the account's Sample Id and the field. Salesforce's own wording is never repeated, because it can hold a person's name.
 - **To switch the schedule off:** `gh workflow disable score-accounts.yml`. To switch it back on: `gh workflow enable score-accounts.yml`.
 
-All data in this repo is generated sample data. Names come from a fake-data library, so any match with a real company or person is a coincidence.
+All data in this repo is generated sample data. Names come from a fake-data library, or for the contractor demo from a list of invented words, so any match with a real company or person is a coincidence.
 
 ## Why 1,800 accounts, and how it scales
 
